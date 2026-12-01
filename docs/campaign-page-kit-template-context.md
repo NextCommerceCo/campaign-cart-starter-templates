@@ -699,6 +699,7 @@ bundles:
 - **One declared variant source.** `variant_picker.variants[]` (`{ value, label, package_id, image }`) is emitted once and feeds BOTH the dropdown swatch `src` AND the JS `value→packageId` / `value→image` maps — no second map to drift. Replace the demo image paths with your CampaignSpec per-variant package images.
 - **Image precedence:** live API `getPackageImage(packageId)` > declared template swatch. The swatch is the offline source of truth, not a placeholder.
 - **Per-tier shipping** is supported via `variant_picker.tiers[].shipping_method` (resolved through `shipping_methods` into `data-next-shipping-id`) and `tiers[].vouchers` (a shipping coupon, rendered as `data-next-bundle-vouchers` — see "Shipping by tier"), so it is a full drop-in alternative selector, not only a variant-selection demo.
+- **Tier coupons and `next.swapCart()`.** `variant-picker.js` sets the cart with `next.swapCart(items)` on every tier or variant change. On SDK 0.5 that call replaces the cart's coupons too (0.4.x kept them), so the script re-applies the selected tier's `data-next-bundle-vouchers` after each swap and removes a coupon that belongs only to another tier. Any page script of your own that calls `next.swapCart()` beside tier coupons needs the same step on 0.5.
 - **Layout hook:** the inline "Label: [dropdown]" row uses `.os-card__variant-group.cc-row` (next-core), which overrides next-core's default `flex-flow: column` so the label does not stack above the control.
 
 ### Conditional visibility
