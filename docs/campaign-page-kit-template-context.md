@@ -1001,11 +1001,11 @@ A campaign lists each storefront shipping method **once** — the Campaigns App 
 
 1. **One method, priced at the highest tier rate.** Set the campaign price of the storefront method every tier uses (e.g. Standard Shipping at $9.99). Coupons can only take a *percentage off* shipping, so the method carries the most expensive rate and the coupon brings cheaper tiers down: 100% = free, 50% = half.
 2. **A Code Offer per discounted rate.** On the campaign's Offers tab, add an Offer of type Code with the discount type "Apply a percentage off shipping price" ([Campaigns App docs](https://docs.nextcommerce.com/docs/apps/campaigns-app/campaigns-offers-and-discounts)). Give it a condition matching its tiers (e.g. minimum 2 units): the code is visible in the cart summary and accepted by any coupon box, so the condition is what keeps it off a 1-pack. Prefer a code that is hard to guess.
-3. **The code on the tier card.** `data-next-bundle-vouchers` (JSON array or comma list) applies the code while that card is selected and removes it when the shopper switches to a card without it; coupons the shopper typed are kept ([SDK reference](https://cart-sdk.nextcommerce.com/v0.4.43/reference/data-attributes/#voucher-codes)). Don't also offer the same code in a coupon box on that page.
+3. **The code on the tier card.** `data-next-bundle-vouchers` (a JSON array of codes: SDK 0.5 reads no other form, 0.4.x also read a comma list) applies the code while that card is selected and removes it when the shopper switches to a card without it; coupons the shopper typed are kept ([SDK reference](https://cart-sdk.nextcommerce.com/v0.4.43/reference/data-attributes/#voucher-codes)). Don't also offer the same code in a coupon box on that page.
 
 ```html
 <div data-next-bundle-card data-next-bundle-id="buy1" data-next-shipping-id="SPEC_SHIPPING_REF" ...>1x — + $9.99 shipping</div>
-<div data-next-bundle-card data-next-bundle-id="buy2" data-next-shipping-id="SPEC_SHIPPING_REF" data-next-bundle-vouchers="SPEC_FREE_SHIPPING_COUPON" ...>2x — Free shipping</div>
+<div data-next-bundle-card data-next-bundle-id="buy2" data-next-shipping-id="SPEC_SHIPPING_REF" data-next-bundle-vouchers='["SPEC_FREE_SHIPPING_COUPON"]' ...>2x — Free shipping</div>
 ```
 
 In the starter checkouts (every selector partial: `bundle-selector`, `editorial-tier-selector`, `mv-configurable-selector`, `mv-selection-step`, `variant-picker`) that is frontmatter:
@@ -1018,7 +1018,7 @@ bundles:                     # variant_slots / variant_picker.tiers on MV pages
     shipping_method: "standard"
   - id: "bundle-2x"
     shipping_method: "standard"
-    vouchers: "FREESHIP"     # string, comma list or YAML list → data-next-bundle-vouchers
+    vouchers: "FREESHIP"     # string, comma list or YAML list → data-next-bundle-vouchers (rendered as a JSON array)
     shipping_label: "+ Free Shipping"
 ```
 

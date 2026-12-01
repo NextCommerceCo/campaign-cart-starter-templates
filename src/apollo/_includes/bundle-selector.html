@@ -58,7 +58,9 @@
     {% assign card_quantity = b.quantity | default: 1 -%}
     {% assign card_shipping_id = b.shipping_id -%}
     {% if card_shipping_id == nil and b.shipping_method %}{% assign card_shipping_id = shipping_methods[b.shipping_method] %}{% endif -%}
-    {% assign card_vouchers = b.vouchers | join: ',' -%}
+    {% assign card_vouchers = b.vouchers | join: ',' | replace: ' ', '' -%}
+{%- comment %} JSON array: SDK 0.5 reads no other form; 0.4.x reads both. {% endcomment -%}
+{% if card_vouchers != "" %}{% assign card_vouchers = card_vouchers | replace: ',', '","' | prepend: '["' | append: '"]' %}{% endif -%}
     {% if b.items_json -%}{% assign card_items = b.items_json -%}
     {% elsif b.items -%}{% assign card_items = b.items -%}
     {% else -%}{% capture card_items %}[{"packageId":{{ card_package_id }},"quantity":{{ card_quantity }}}]{% endcapture -%}{% endif -%}

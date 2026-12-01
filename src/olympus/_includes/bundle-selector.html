@@ -83,7 +83,9 @@
     {% assign shipping_key = b.shipping_method -%}
     {% assign card_shipping_id = b.shipping_id -%}
     {% if card_shipping_id == nil and shipping_key %}{% assign card_shipping_id = shipping_methods[shipping_key] %}{% endif -%}
-    {% assign card_vouchers = b.vouchers | join: ',' -%}
+    {% assign card_vouchers = b.vouchers | join: ',' | replace: ' ', '' -%}
+{%- comment %} JSON array: SDK 0.5 reads no other form; 0.4.x reads both. {% endcomment -%}
+{% if card_vouchers != "" %}{% assign card_vouchers = card_vouchers | replace: ',', '","' | prepend: '["' | append: '"]' %}{% endif -%}
     {% if b.items_json -%}
       {% assign card_items = b.items_json -%}
     {% elsif b.items -%}
@@ -91,7 +93,7 @@
     {% else -%}
       {% capture card_items %}[{"packageId":{{ card_package_id }},"quantity":{{ card_quantity }}}]{% endcapture -%}
     {% endif -%}
-    <div data-next-bundle-card data-next-bundle-id="{{ b.id }}"{% if card_shipping_id %} data-next-shipping-id="{{ card_shipping_id }}"{% endif %}{% if card_vouchers and card_vouchers != "" %} data-next-bundle-vouchers="{{ card_vouchers }}"{% endif %} data-next-bundle-items='{{ card_items }}'{% if b.selected %} data-next-selected="true"{% endif %} role="button" class="os-card">
+    <div data-next-bundle-card data-next-bundle-id="{{ b.id }}"{% if card_shipping_id %} data-next-shipping-id="{{ card_shipping_id }}"{% endif %}{% if card_vouchers and card_vouchers != "" %} data-next-bundle-vouchers='{{ card_vouchers }}'{% endif %} data-next-bundle-items='{{ card_items }}'{% if b.selected %} data-next-selected="true"{% endif %} role="button" class="os-card">
       <div class="os-card__header-slot"></div>
       <div class="os-card__wrapper">
         <div class="os-card__content os--align-middle" data-next-package-id="{{ card_package_id }}">
