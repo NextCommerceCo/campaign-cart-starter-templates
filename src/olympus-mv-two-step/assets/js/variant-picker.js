@@ -141,7 +141,7 @@
     if (!raw) return [];
     var list;
     try { list = raw.charAt(0) === '[' ? JSON.parse(raw) : raw.split(','); } catch (e) { list = []; }
-    return (Array.isArray(list) ? list : []).map(function (c) { return String(c).trim().toUpperCase(); }).filter(Boolean);
+    return (Array.isArray(list) ? list : []).map(function (c) { return String(c).trim(); }).filter(Boolean);
   }
 
   function appliedCoupons() {
@@ -153,6 +153,13 @@
     } catch (e) { return []; }
   }
 
+  // Codes go to the SDK exactly as the card writes them; only the comparisons ignore case.
+  function hasCode(list, code) {
+    var want = code.toUpperCase();
+    return list.some(function (c) { return String(c).toUpperCase() === want; });
+  }
+
+  // Never throws: a refused or failed coupon call must not stop the price / image refresh after a swap.
   async function syncTierVouchers() {
     var next = window.next;
     if (!next || typeof next.applyCoupon !== 'function' || typeof next.getCartData !== 'function') return;
@@ -164,15 +171,19 @@
       else others = others.concat(codes);
     });
     var i;
-    if (next.actions && typeof next.actions.removeCoupon === 'function') {
-      for (i = 0; i < others.length; i++) {
-        if (active.indexOf(others[i]) === -1 && appliedCoupons().indexOf(others[i]) !== -1) {
-          await next.actions.removeCoupon({ code: others[i] });
+    try {
+      if (next.actions && typeof next.actions.removeCoupon === 'function') {
+        for (i = 0; i < others.length; i++) {
+          if (!hasCode(active, others[i]) && hasCode(appliedCoupons(), others[i])) {
+            await next.actions.removeCoupon({ code: others[i] });
+          }
         }
       }
-    }
-    for (i = 0; i < active.length; i++) {
-      if (appliedCoupons().indexOf(active[i]) === -1) await next.applyCoupon(active[i]);
+      for (i = 0; i < active.length; i++) {
+        if (!hasCode(appliedCoupons(), active[i])) await next.applyCoupon(active[i]);
+      }
+    } catch (err) {
+      console.warn('[variant-picker] Unable to sync tier coupons', err);
     }
   }
 
