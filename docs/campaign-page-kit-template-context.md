@@ -170,7 +170,7 @@ The top-level key is the campaign slug. Add any additional key to a campaign ent
 
 **`sdk_version`** — must be a **pinned semver string** from the starter reference (e.g. `"0.5.2"`), never `"latest"`. A wrong or stale version causes subtle Campaign Cart runtime behaviour with no obvious build error.
 
-**Per-campaign storage scope (SDK 0.4.34+)** — the SDK scopes cart/funnel/voucher storage per campaign automatically. The scope is a hash of the API key plus a **base-path token derived from page depth**: on a page **two or more** path segments deep (`/hu/checkout/`), the token is the first segment (`hu`); on a page **zero or one** segment deep (`/`, `/hu/`, `/checkout/`), the token is empty — the scope hashes the API key alone. The kit's `/<slug>/<page>/` URL shape is consistently two segments deep, so every page of a campaign derives the same scope with no extra config. The layout that breaks the derivation is a funnel that **mixes those depth buckets** — e.g. a landing page at `/hu/` (one segment → empty token) with its checkout at `/hu/checkout` (two segments → token `hu`) — which resolves to two different scopes and silently drops the cart mid-funnel (no build or console error). If you deploy a funnel shaped like that, declare the scope explicitly with `window.nextConfig.storageScope` (in `config.js`, which loads before the SDK) or `<meta name="next-storage-scope" content="...">` — the declared value must be identical on every page of the funnel.
+**Per-campaign storage scope** — the SDK keeps the cart, checkout fields, order and visit per campaign automatically. On SDK 0.5 the scope is a hash of the API key plus the **funnel name**, read in this order: `data-funnel` on the SDK loader `<script>`, `window.nextConfig.funnel`, the `<meta name="next-funnel">` tag, then the first folder of the page's path. Every starter layout (`base.html`, `base-landing.html`, `base-presell.html`) renders `next-funnel` from `campaign.name`, so every page of a campaign gets the same scope whatever its URL shape. Two rules follow: **keep `next-funnel` identical on every page of a funnel** — a page that overrides it through `meta_tags.next-funnel`, or a layout that drops the tag, lands in a different scope — and give two campaigns that share an API key and a domain **different** names, or they share one cart. A funnel with no funnel name at all falls back to the first folder of the path; when its pages sit at the root (`/checkout/`, `/upsell/`), that is a different scope on every page: the order still completes, but `dl_purchase` fires again on each later page and the upsell's `dl_upsell_purchase` is lost, with no build or console error (browser-verified on 0.5.2). `window.nextConfig.storageScope` and `<meta name="next-storage-scope">` were the 0.4.34+ override (0.4.x hashed the API key plus a token from page depth); on 0.5 they no longer set the cart scope — use the funnel name.
 
 ### Build environment (`environment`)
 
@@ -449,11 +449,10 @@ window.nextConfig = {
   // Required
   apiKey: 'your-api-key-here',
 
-  // Optional (SDK 0.4.34+): override the derived per-campaign storage scope.
-  // Only needed for funnels that mix path depths (see campaigns.json section);
-  // must be identical on every page of the funnel and set before the SDK loads
-  // (config.js already is).
-  // storageScope: 'my-campaign',
+  // Storage scope (SDK 0.5): the cart, order and visit are kept per API key + funnel name.
+  // The layouts already name the funnel on every page (<meta name="next-funnel">, from
+  // campaign.name), so nothing is needed here. The 0.4.x `storageScope` override no longer
+  // sets the cart scope (see the campaigns.json section).
 
   currencyBehavior: 'auto', // 'auto' | 'manual' — 'auto' shows the visitor's currency (first page in a tab waits up to 1.5 s for the lookup; CAD/AUD/NZD/HKD/MXN show CA$/A$/NZ$/HK$/MX$ outside their home market)
 
@@ -1280,7 +1279,7 @@ Use these when implementing or verifying a specific task. Work through each item
 - [ ] `analytics.providers.gtm.enabled` — set `true` when the campaign uses GTM; the container itself comes from `gtm_id` in `campaigns.json` (the layout injects the snippet — the SDK never loads GTM and reads no other `gtm` settings), and the SDK provider then pushes `dl_*` events to `window.dataLayer` for that container to consume
 - [ ] `analytics.providers.facebook.enabled` — set `true` and add `pixelId` to match the `fb_pixel_id` in `campaigns.json`; same two-part pattern as GTM
 - [ ] Address autocomplete — on: `addressConfig.enableAutocomplete: true` (NextCommerce autocomplete). Off: remove `enableAutocomplete` from `addressConfig`. SDK 0.5 removed `nextConfig.googleMaps`, so a Google key set there is ignored.
-- [ ] `storageScope` — leave unset for the kit's standard `/<slug>/<page>/` URL shape; set it (same value on every page of the funnel) only when the deployed funnel mixes path depths (see the campaigns.json section)
+- [ ] Funnel name — every page of the funnel renders the same `<meta name="next-funnel">` (the starter layouts do, from `campaign.name`); on SDK 0.5 it sets the storage scope, and `storageScope` no longer does (see the campaigns.json section)
 - [ ] `discounts` block — uncomment and configure if the campaign uses promo codes, otherwise leave commented out
 - [ ] `profiles` block — uncomment and configure if the campaign uses dynamic pricing (e.g. exit intent), otherwise leave commented out
 
