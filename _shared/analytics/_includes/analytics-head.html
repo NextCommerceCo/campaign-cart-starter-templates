@@ -162,8 +162,9 @@
      snippet below IS the pageload signal (TW has no page_view), so triplewhale.adapter.js does NOT map
      dl_user_data. Purchase is a function call; upsells → custom `UpsellPurchase` (Approach C).
      Contact (identity) sends RAW email/phone — OFF unless triplewhale_contact_enabled is set. When on it
-     fires on field entry + prospect cart and is NOT gated on accepts_marketing (attribution vendor — see
-     the adapter header). CSP: pixel uses eval() + api/conf.config-security.com. {% endcomment %}
+     fires on field entry + prospect cart, and once more from the order's own email/phone after the
+     order is placed (the only Contact an express wallet order gets), and is NOT gated on
+     accepts_marketing (attribution vendor — see the adapter header). CSP: pixel uses eval() + api/conf.config-security.com. {% endcomment %}
 <link rel='preconnect dns-prefetch' href='https://api.config-security.com/' crossorigin />
 <link rel='preconnect dns-prefetch' href='https://conf.config-security.com/' crossorigin />
 <script>

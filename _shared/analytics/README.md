@@ -194,7 +194,7 @@ adapter declares `contactRequiresMarketingConsent` and `contactOnFieldEntry` whe
 | Adapter | Fires `onContact` on | Gated on `accepts_marketing`? | Why |
 |---|---|---|---|
 | Northbeam (`northbeam_identity_enabled`) | valid checkout **email entry** + prospect cart | **No** | Attribution: `identify(email)` joins the backend order to the session. Northbeam: "identify on every email input". |
-| Triple Whale (`triplewhale_contact_enabled`) | valid checkout **email/phone entry** + prospect cart | **No** | Attribution: `Contact` ties the session to the order (incl. the Shopify-ingested order on shop-sync). |
+| Triple Whale (`triplewhale_contact_enabled`) | valid checkout **email/phone entry** + prospect cart + **the order** (once, after it is placed) | **No** | Attribution: `Contact` ties the session to the order (incl. the Shopify-ingested order on shop-sync). |
 | Meta (`meta_advanced_matching_enabled`) | valid checkout **email/phone entry** + prospect cart (collect only; init at the next Meta event) | **No** | Meta ties customer data to the pixel's own notice / cookie consent, not the newsletter box. One init per page (see Meta Pixel extras). |
 | TikTok / Snapchat / Pinterest (`*_advanced_matching_enabled`, `pinterest_enhanced_match_enabled`) | prospect cart only | **Yes** (default) | Ad-platform advanced matching is marketing use — it feeds the platform's identity graph and audiences. |
 
@@ -204,6 +204,28 @@ still passes `acceptsMarketing` in the contact object, and dedupes per adapter p
 so an email seen on field blur and again on the prospect event fires each adapter once. Enabling any
 `*_enabled` flag still means the campaign has handled the region's rules for sending raw email/phone to
 that vendor.
+
+**The order is a third source, for express wallet orders** (`contactOnOrder`, Triple Whale only today). A
+shopper who pays with Apple Pay, Google Pay or PayPal may never type into the checkout form, so field entry
+and the prospect cart send nothing and the vendor cannot join that order to the visit. With `contactOnOrder`
+the core sends one more contact when `dl_purchase` arrives on the page after the order (upsell or receipt),
+from the order's own `user_properties.customer_email` / `customer_phone`:
+
+- It is not a purchase and goes out before the adapter's allow/block lists, so a Shop Sync campaign that
+  blocks `dl_purchase` still gets it.
+- The email is sent as the order holds it (trimmed only), because the vendor matches it against the order's
+  email. The phone only as E.164.
+- One per order: the SDK sends `dl_purchase` once per order, and the core skips the checkout page's
+  pre-redirect copy.
+- Only adapters with `contactRequiresMarketingConsent: false` get it, since the page after the order has no
+  `accepts_marketing` box to read.
+
+Evidence, in two parts. Triple Whale's support confirmed the email join, and in a test made before this
+source existed, one order (PayPal express, empty checkout form) whose only identity was a Contact sent from
+the order by a separate script showed in Triple Whale connected to its campaign visit. That is one order, not
+a result at volume. With this built-in source, a PayPal express order was browser-checked as far as the
+adapter sending the Contact with the order's email; Triple Whale's side was not looked at again. Northbeam has the same form-only gap but no confirmation that an after-order `identify` helps, so its
+adapter does not set the flag.
 
 **Phone is sent only as E.164** (`+<country><number>`), never with a guessed dial code. The prospect cart
 carries the SDK's own E.164. On field entry the core reads, in order: the input's `data-next-phone-e164`
