@@ -220,9 +220,11 @@ from the order's own `user_properties.customer_email` / `customer_phone`:
 - Only adapters with `contactRequiresMarketingConsent: false` get it, since the page after the order has no
   `accepts_marketing` box to read.
 
-Triple Whale's support confirmed the email join; one test order (PayPal express, empty checkout form) showed
-it connected to the campaign visit with this Contact as its only identity. That is one order, not a result at
-volume. Northbeam has the same form-only gap but no confirmation that an after-order `identify` helps, so its
+Evidence, in two parts. Triple Whale's support confirmed the email join, and in a test made before this
+source existed, one order (PayPal express, empty checkout form) whose only identity was a Contact sent from
+the order by a separate script showed in Triple Whale connected to its campaign visit. That is one order, not
+a result at volume. With this built-in source, a PayPal express order was browser-checked as far as the
+adapter sending the Contact with the order's email; Triple Whale's side was not looked at again. Northbeam has the same form-only gap but no confirmation that an after-order `identify` helps, so its
 adapter does not set the flag.
 
 **Phone is sent only as E.164** (`+<country><number>`), never with a guessed dial code. The prospect cart
