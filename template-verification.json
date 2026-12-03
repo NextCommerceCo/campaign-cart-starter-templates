@@ -931,43 +931,59 @@
           "completed_at": "2026-12-03T18:12:37Z"
         }
       ]
+    },
+    "sdk-0.5.2-2026-12-03.2": {
+      "sdk_version": "0.5.2",
+      "source": {
+        "sha": "0bf693e0ed27e44d53b7c1b6632220f663958ba2",
+        "fingerprint": "git-index-sha256:5cd92475ca940fd6f30287910926f43eacad5abe1b2d90138f8685ca4b44eaca"
+      },
+      "verified_at": "2026-12-03T18:26:53Z",
+      "checks": [
+        {
+          "name": "lint-sdk",
+          "status": "passed",
+          "url": "https://github.com/NextCommerceCo/campaign-cart-starter-templates/actions/runs/47173812572",
+          "completed_at": "2026-12-03T18:26:53Z"
+        }
+      ]
     }
   },
   "families": {
     "apollo": {
-      "evidence": "sdk-0.5.2-2026-12-03",
+      "evidence": "sdk-0.5.2-2026-12-03.2",
       "campaigns_os_status": "certified"
     },
     "olympus": {
-      "evidence": "sdk-0.5.2-2026-12-03",
+      "evidence": "sdk-0.5.2-2026-12-03.2",
       "campaigns_os_status": "certified"
     },
     "apollo-mv-single-step": {
-      "evidence": "sdk-0.5.2-2026-12-03",
+      "evidence": "sdk-0.5.2-2026-12-03.2",
       "campaigns_os_status": "certified"
     },
     "olympus-mv-single-step": {
-      "evidence": "sdk-0.5.2-2026-12-03",
+      "evidence": "sdk-0.5.2-2026-12-03.2",
       "campaigns_os_status": "certified"
     },
     "olympus-mv-two-step": {
-      "evidence": "sdk-0.5.2-2026-12-03",
+      "evidence": "sdk-0.5.2-2026-12-03.2",
       "campaigns_os_status": "certified"
     },
     "demeter": {
-      "evidence": "sdk-0.5.2-2026-12-03",
+      "evidence": "sdk-0.5.2-2026-12-03.2",
       "campaigns_os_status": "certified"
     },
     "shop-single-step": {
-      "evidence": "sdk-0.5.2-2026-12-03",
+      "evidence": "sdk-0.5.2-2026-12-03.2",
       "campaigns_os_status": "certified"
     },
     "shop-three-step": {
-      "evidence": "sdk-0.5.2-2026-12-03",
+      "evidence": "sdk-0.5.2-2026-12-03.2",
       "campaigns_os_status": "certified"
     },
     "landing": {
-      "evidence": "sdk-0.5.2-2026-12-03",
+      "evidence": "sdk-0.5.2-2026-12-03.2",
       "campaigns_os_status": "not_applicable"
     }
   }
