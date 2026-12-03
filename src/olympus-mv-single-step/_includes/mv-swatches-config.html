@@ -1,0 +1,30 @@
+{%- comment -%} GENERATED from _shared/mv/_includes/mv-swatches-config.html — edit the source and run `npm run sync:shared`. Do not edit this copy. {%- endcomment -%}
+{%- comment %}
+  next_component: mv-swatches-config
+  next_purpose: Writes the page's variant swatches to #mv-swatches-config for mv-variant-swatches.js. MV families only.
+  next_params:
+    swatches: object, optional. <attribute code> -> <package id> -> { image } | { hex }.
+              image: a campaign asset path or a full URL. hex: the color attribute only.
+              Absent = nothing rendered, every option shows text.
+    key:      string, optional. The front matter key the swatches came from, named in console warnings.
+  Front matter (checkout_step on a single-step checkout, select_step on a two-step select page):
+    checkout_step:
+      swatches:
+        color:
+          <package id>: { hex: "#rrggbb" }
+        <other attribute code>:
+          <package id>: { image: "images/<file>" }
+  One package per value is enough: the entry stands for that package's value of the attribute.
+{% endcomment -%}
+{%- if swatches %}
+<script type="application/json" id="mv-swatches-config"{% if key %} data-swatches-key="{{ key }}"{% endif %}>
+{ {%- for sw_attr in swatches -%}
+{%- unless forloop.first -%},{%- endunless -%}
+{{ sw_attr[0] | json }}:{ {%- for sw_entry in sw_attr[1] -%}
+{%- unless forloop.first -%},{%- endunless -%}
+{%- assign sw_image = sw_entry[1].image | default: '' -%}
+"{{ sw_entry[0] }}":{ {%- if sw_image contains '://' -%}"image":{{ sw_image | json }}{%- elsif sw_image != '' -%}"image":{{ sw_image | campaign_asset | json }}{%- elsif sw_entry[1].hex -%}"hex":{{ sw_entry[1].hex | json }}{%- endif -%} }
+{%- endfor -%} }
+{%- endfor -%} }
+</script>
+{%- endif %}

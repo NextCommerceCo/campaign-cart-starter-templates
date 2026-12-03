@@ -19,8 +19,9 @@
  *
  * VARIANT SWATCHES
  *   Text is the default. A swatch shows only for a value the page front matter names under
- *   upsell_offer.swatches (reference: upsell/offer-selector.html). No value names or colours
- *   live in this file, and there is no window global to set.
+ *   upsell_offer.swatches (reference: upsell/offer-selector.html). The reader is
+ *   mv-variant-swatches.js: load it before this file. No value names or colours live in JS,
+ *   and there is no window global to set.
  * ─────────────────────────────────────────────────────────────────────────────
  *
  * initBundleQtyToggle() — see upsells.js (shared with every upsell page).
@@ -32,84 +33,11 @@ function setupBundleSlotVariantDropdowns(sdk) {
   var stage = document.getElementById('bundle-slots-stage');
   if (!stage) return;
 
-  // ── Variant swatches ────────────────────────────────────────────────────────────────────────
-  // upsell/offer-selector.html writes upsell_offer.swatches to #upsell-swatches-config:
-  //   { "<attribute code>": { "<package id>": { "image": "<url>" } | { "hex": "#rrggbb" } } }
-  // An entry names a package, and stands for that package's value of the attribute in the campaign
-  // data, so a value renamed in the store keeps its swatch. An attribute or a value with no entry
-  // shows text only. A hex is accepted on the color attribute only; every other attribute takes an image.
-  var HEX_ATTRIBUTE = 'color';
-  var swatches = readSwatches();
-
-  function variantValue(pkg, code) {
-    var attrs = (pkg && pkg.product_variant_attribute_values) || [];
-    for (var i = 0; i < attrs.length; i++) if (attrs[i].code === code) return attrs[i].value;
-    return null;
-  }
-
-  function readSwatches() {
-    var out = {};
-    var el = document.getElementById('upsell-swatches-config');
-    if (!el) return out;
-    var cfg;
-    try { cfg = JSON.parse(el.textContent || '{}'); } catch (e) {
-      console.warn('[upsells-mv] upsell_offer.swatches could not be read');
-      return out;
-    }
-    var data = nextApi && typeof nextApi.getCampaignData === 'function' && nextApi.getCampaignData();
-    var packages = (data && data.packages) || [];
-    if (!packages.length) {
-      console.warn('[upsells-mv] no campaign packages, swatches are not shown');
-      return out;
-    }
-    Object.keys(cfg).forEach(function (code) {
-      var known = packages.some(function (p) { return variantValue(p, code) !== null; });
-      if (!known) {
-        console.warn('[upsells-mv] swatches: attribute "' + code + '" is not in the campaign');
-        return;
-      }
-      out[code] = {};
-      Object.keys(cfg[code] || {}).forEach(function (id) {
-        var entry = cfg[code][id] || {};
-        var pkg = packages.filter(function (p) { return String(p.ref_id) === String(id); })[0];
-        var value = pkg ? variantValue(pkg, code) : null;
-        if (!pkg) {
-          console.warn('[upsells-mv] swatches: package ' + id + ' is not in the campaign');
-        } else if (value === null) {
-          console.warn('[upsells-mv] swatches: package ' + id + ' has no "' + code + '" value');
-        } else if (entry.image) {
-          out[code][value] = { image: entry.image };
-        } else if (entry.hex && code === HEX_ATTRIBUTE) {
-          out[code][value] = { hex: entry.hex };
-        } else {
-          console.warn('[upsells-mv] swatches: package ' + id + ' under "' + code + '" needs an image' +
-            (code === HEX_ATTRIBUTE ? ' or a hex' : ''));
-        }
-      });
-    });
-    return out;
-  }
-
-  // One option row: [swatch] name. The swatch is a colour dot (hex) or an image; text only when the
-  // value has no entry. value is the option's value, text its label; either may carry the value name.
-  function fillOptionInfo(info, nameEl, code, value, text) {
-    var forCode = swatches[code] || {};
-    var entry = forCode[value] || forCode[String(text || '').trim()];
-    info.replaceChildren();
-    if (entry && entry.image) {
-      var img = document.createElement('img');
-      img.className = 'os-card__option-swatch cc-image';
-      img.alt = '';
-      img.src = entry.image;
-      info.appendChild(img);
-    } else if (entry && entry.hex) {
-      var dot = document.createElement('div');
-      dot.className = 'os-card__option-swatch';
-      dot.style.backgroundColor = entry.hex;
-      info.appendChild(dot);
-    }
-    info.appendChild(nameEl);
-  }
+  // Variant swatches: upsell_offer.swatches, read by mv-variant-swatches.js (shared with the MV
+  // checkout). Without that file on the page every option shows text.
+  var fillOptionInfo = typeof window.mvVariantSwatches === 'function'
+    ? window.mvVariantSwatches({ sdk: nextApi, configId: 'upsell-swatches-config', key: 'upsell_offer.swatches' })
+    : function (info, nameEl) { info.replaceChildren(nameEl); };
 
   function variantSelectInField(field) {
     return field.querySelector(
