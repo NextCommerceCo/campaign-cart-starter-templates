@@ -60,6 +60,39 @@
        class="os-card{% if t_selected %} next-selected{% endif %}"></div>
   {% endfor %}
 </div>
+{%- if offer.swatches %}
+{%- comment -%}
+  Variant swatches for the os-dropdown UI in upsells-mv.js, set in the page front matter:
+
+      upsell_offer:
+        swatches:
+          color:                                  # attribute code
+            21: { image: images/upsell/a.png }    # package ID: an image (path under assets/, or a full URL)
+            96: { hex: "#1B2A4A" }                # or a hex, on the color attribute only
+          texture:
+            21: { image: images/upsell/knit.png } # every other attribute takes an image only
+          # an attribute with no key here stays as text
+
+  Text is the default: an attribute with no key here, or a value with no entry, shows its name only.
+  Entries are keyed by package ID (ref_id). The script reads that package's value of the attribute from
+  the campaign data, so one entry per value is enough (any package that has the value) and a value
+  renamed in the store keeps its swatch. No value name is typed here or in the JS.
+  Attribute code: the "code" in a package's product_variant_attribute_values in the campaign API
+  (next.getCampaignData().packages), also data-next-variant-code on the SDK's select.
+  An attribute code or package ID that is not in the campaign is skipped with a console warning. If an
+  attribute is renamed or re-created in the store, check its code and update the key here.
+{%- endcomment -%}
+<script type="application/json" id="upsell-swatches-config">
+{ {%- for sw_attr in offer.swatches -%}
+{%- unless forloop.first -%},{%- endunless -%}
+{{ sw_attr[0] | json }}:{ {%- for sw_entry in sw_attr[1] -%}
+{%- unless forloop.first -%},{%- endunless -%}
+{%- assign sw_image = sw_entry[1].image | default: '' -%}
+"{{ sw_entry[0] }}":{ {%- if sw_image contains '://' -%}"image":{{ sw_image | json }}{%- elsif sw_image != '' -%}"image":{{ sw_image | campaign_asset | json }}{%- elsif sw_entry[1].hex -%}"hex":{{ sw_entry[1].hex | json }}{%- endif -%} }
+{%- endfor -%} }
+{%- endfor -%} }
+</script>
+{%- endif %}
 {% comment %}
   Slot template — one slot per configurable unit in the selected tier. The SDK injects
   .next-slot-variant-field elements into [data-next-variant-selectors]; setupBundleSlotVariantDropdowns()

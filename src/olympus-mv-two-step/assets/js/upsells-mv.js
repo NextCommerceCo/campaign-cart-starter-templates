@@ -14,42 +14,102 @@
  *   To use: comment out setupBundleSlotVariantDropdowns() call below.
  *
  * Custom os-dropdown UI (active — setupBundleSlotVariantDropdowns):
- *   Wraps SDK-injected native selects with the os-dropdown button UI (color swatch
- *   support). MutationObserver re-runs on slot re-render (qty card change → new
- *   slots injected). Extend color swatch map by setting:
- *   window.BUNDLE_SLOT_COLOR_STYLES = { 'navy': '#001f5b', … } before next:initialized.
+ *   Wraps SDK-injected native selects with the os-dropdown button UI. MutationObserver
+ *   re-runs on slot re-render (qty card change → new slots injected).
+ *
+ * VARIANT SWATCHES
+ *   Text is the default. A swatch shows only for a value the page front matter names under
+ *   upsell_offer.swatches (reference: upsell/offer-selector.html). No value names or colours
+ *   live in this file, and there is no window global to set.
  * ─────────────────────────────────────────────────────────────────────────────
  *
  * initBundleQtyToggle() — see upsells.js (shared with every upsell page).
  */
-
-var BUNDLE_SLOT_COLOR_STYLES = {
-  white: '#FFFFFF',
-  gray: '#808080',
-  grey: '#808080',
-  black: '#000000',
-};
-
-function bundleSlotColorKey(token) {
-  return String(token || '').trim().toLowerCase().replace(/\s+/g, '-');
-}
-
-function getUpsellColorSwatch(value) {
-  var s = String(value || '').trim();
-  if (!s) return '';
-  var merged = Object.assign({}, BUNDLE_SLOT_COLOR_STYLES, window.BUNDLE_SLOT_COLOR_STYLES || {});
-  var fromMap = merged[bundleSlotColorKey(s)];
-  if (fromMap) return fromMap;
-  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s)) return s;
-  if (/^(rgb|hsla?)\(/i.test(s)) return s;
-  return s;
-}
 
 function setupBundleSlotVariantDropdowns(sdk) {
   // A queued nextReady callback runs before the SDK assigns window.next, so prefer the instance it passes.
   var nextApi = sdk || window.next;
   var stage = document.getElementById('bundle-slots-stage');
   if (!stage) return;
+
+  // ── Variant swatches ────────────────────────────────────────────────────────────────────────
+  // upsell/offer-selector.html writes upsell_offer.swatches to #upsell-swatches-config:
+  //   { "<attribute code>": { "<package id>": { "image": "<url>" } | { "hex": "#rrggbb" } } }
+  // An entry names a package, and stands for that package's value of the attribute in the campaign
+  // data, so a value renamed in the store keeps its swatch. An attribute or a value with no entry
+  // shows text only. A hex is accepted on the color attribute only; every other attribute takes an image.
+  var HEX_ATTRIBUTE = 'color';
+  var swatches = readSwatches();
+
+  function variantValue(pkg, code) {
+    var attrs = (pkg && pkg.product_variant_attribute_values) || [];
+    for (var i = 0; i < attrs.length; i++) if (attrs[i].code === code) return attrs[i].value;
+    return null;
+  }
+
+  function readSwatches() {
+    var out = {};
+    var el = document.getElementById('upsell-swatches-config');
+    if (!el) return out;
+    var cfg;
+    try { cfg = JSON.parse(el.textContent || '{}'); } catch (e) {
+      console.warn('[upsells-mv] upsell_offer.swatches could not be read');
+      return out;
+    }
+    var data = nextApi && typeof nextApi.getCampaignData === 'function' && nextApi.getCampaignData();
+    var packages = (data && data.packages) || [];
+    if (!packages.length) {
+      console.warn('[upsells-mv] no campaign packages, swatches are not shown');
+      return out;
+    }
+    Object.keys(cfg).forEach(function (code) {
+      var known = packages.some(function (p) { return variantValue(p, code) !== null; });
+      if (!known) {
+        console.warn('[upsells-mv] swatches: attribute "' + code + '" is not in the campaign');
+        return;
+      }
+      out[code] = {};
+      Object.keys(cfg[code] || {}).forEach(function (id) {
+        var entry = cfg[code][id] || {};
+        var pkg = packages.filter(function (p) { return String(p.ref_id) === String(id); })[0];
+        var value = pkg ? variantValue(pkg, code) : null;
+        if (!pkg) {
+          console.warn('[upsells-mv] swatches: package ' + id + ' is not in the campaign');
+        } else if (value === null) {
+          console.warn('[upsells-mv] swatches: package ' + id + ' has no "' + code + '" value');
+        } else if (entry.image) {
+          out[code][value] = { image: entry.image };
+        } else if (entry.hex && code === HEX_ATTRIBUTE) {
+          out[code][value] = { hex: entry.hex };
+        } else {
+          console.warn('[upsells-mv] swatches: package ' + id + ' under "' + code + '" needs an image' +
+            (code === HEX_ATTRIBUTE ? ' or a hex' : ''));
+        }
+      });
+    });
+    return out;
+  }
+
+  // One option row: [swatch] name. The swatch is a colour dot (hex) or an image; text only when the
+  // value has no entry. value is the option's value, text its label; either may carry the value name.
+  function fillOptionInfo(info, nameEl, code, value, text) {
+    var forCode = swatches[code] || {};
+    var entry = forCode[value] || forCode[String(text || '').trim()];
+    info.replaceChildren();
+    if (entry && entry.image) {
+      var img = document.createElement('img');
+      img.className = 'os-card__option-swatch cc-image';
+      img.alt = '';
+      img.src = entry.image;
+      info.appendChild(img);
+    } else if (entry && entry.hex) {
+      var dot = document.createElement('div');
+      dot.className = 'os-card__option-swatch';
+      dot.style.backgroundColor = entry.hex;
+      info.appendChild(dot);
+    }
+    info.appendChild(nameEl);
+  }
 
   function variantSelectInField(field) {
     return field.querySelector(
@@ -77,17 +137,14 @@ function setupBundleSlotVariantDropdowns(sdk) {
   function refreshVariantFieldUI(field, selectEl) {
     var dropdown = field.querySelector('os-dropdown.os-variant-dropdown');
     if (!dropdown || !selectEl) return;
-    var code = variantCodeFromSelect(selectEl).toLowerCase();
+    var code = variantCodeFromSelect(selectEl);
     var opt = selectEl.selectedOptions[0];
     var text = opt ? String(opt.textContent || '').trim() : '';
     var toggle = dropdown.querySelector('.os-card__variant-dropdown-toggle');
     var toggleName = toggle && toggle.querySelector('.os-card__variant-toggle-name');
+    var toggleInfo = toggle && toggle.querySelector('.os-card__variant-toggle-info');
     if (toggleName) toggleName.textContent = text || selectEl.value;
-    var swatch = toggle && toggle.querySelector('.os-card__option-swatch');
-    if (swatch && code === 'color') {
-      var col = getUpsellColorSwatch(text || selectEl.value);
-      swatch.style.backgroundColor = col || '';
-    }
+    if (toggleInfo && toggleName) fillOptionInfo(toggleInfo, toggleName, code, selectEl.value, text);
     dropdown.setAttribute('value', selectEl.value);
     var menu = dropdown.querySelector('[os-element="dropdown-menu"]');
     if (menu) {
@@ -128,19 +185,10 @@ function setupBundleSlotVariantDropdowns(sdk) {
         var toggleInfo = document.createElement('div');
         toggleInfo.className = 'os-card__variant-toggle-info';
 
-        if (code.toLowerCase() === 'color') {
-          var swatch = document.createElement('div');
-          swatch.className = 'os-card__option-swatch';
-          swatch.setAttribute('data-swatch', 'color');
-          var swatchColor = getUpsellColorSwatch(selectedText || selectEl.value);
-          if (swatchColor) swatch.style.backgroundColor = swatchColor;
-          toggleInfo.appendChild(swatch);
-        }
-
         var toggleName = document.createElement('div');
         toggleName.className = 'os-card__variant-toggle-name';
         toggleName.textContent = selectedText || selectEl.value;
-        toggleInfo.appendChild(toggleName);
+        fillOptionInfo(toggleInfo, toggleName, code, selectEl.value, selectedText);
         toggleOption.appendChild(toggleInfo);
 
         var icon = document.createElement('div');
@@ -168,18 +216,10 @@ function setupBundleSlotVariantDropdowns(sdk) {
           var itemInfo = document.createElement('div');
           itemInfo.className = 'os-card__variant-toggle-info';
 
-          if (code.toLowerCase() === 'color') {
-            var itemSwatch = document.createElement('div');
-            itemSwatch.className = 'os-card__option-swatch';
-            var optionColor = getUpsellColorSwatch(option.textContent || option.value);
-            if (optionColor) itemSwatch.style.backgroundColor = optionColor;
-            itemInfo.appendChild(itemSwatch);
-          }
-
           var itemName = document.createElement('div');
           itemName.className = 'os-card__variant-toggle-name';
           itemName.textContent = option.textContent || option.value;
-          itemInfo.appendChild(itemName);
+          fillOptionInfo(itemInfo, itemName, code, option.value, option.textContent);
           itemToggle.appendChild(itemInfo);
           item.appendChild(itemToggle);
           menu.appendChild(item);

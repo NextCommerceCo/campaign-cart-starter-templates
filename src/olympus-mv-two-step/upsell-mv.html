@@ -27,6 +27,13 @@ upsell_offer:
   display_bundle_id: "upsell-bundle-1x-card"
   accept_text: "Yes, Add to My Order"
   decline_text: "No thank you, I don't want this one-time offer"
+  # Variant swatches, keyed by package ID (one package of each colour). An attribute with no key stays
+  # as text. Reference: upsell/offer-selector.html.
+  swatches:
+    color:
+      1: { hex: "#FFFFFF" }
+      2: { hex: "#808080" }
+      3: { hex: "#000000" }
 upsell_mv_tiers:
   - id: "upsell-bundle-1x"
     quantity: 1
