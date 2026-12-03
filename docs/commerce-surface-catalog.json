@@ -815,7 +815,7 @@
         "id": "template-reference-apollo",
         "family": "apollo",
         "version": "sdk-0.5.2-usd-2026-12-01",
-        "source_commit": "a27049bf908b70bf458aacaf8cea1130ba70b414",
+        "source_commit": "87ffb7cdef875b9777f710fa47666270ff52b1fe",
         "provenance_path": "docs/template-references/apollo/README.md",
         "provenance_url": "https://raw.githubusercontent.com/NextCommerceCo/campaign-cart-starter-templates/main/docs/template-references/apollo/README.md",
         "contract_path": "docs/commerce-surface-catalog.json",
