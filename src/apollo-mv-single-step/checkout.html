@@ -65,6 +65,7 @@ scripts:
   - https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js
   - js/checkout.js
   - js/payment-logos.js
+  - js/mv-variant-swatches.js
   - js/checkout-apollo-mv-full.js
 swiper_slides:
   - src: "images/1x1_1.svg"
@@ -144,6 +145,13 @@ checkout_step:
   slot_heading: "Select your color and size"
   # Bundle selector layout: "grid" (3-up desktop, current default) | "vertical" (stacked cards for 4+ options)
   selector_layout: "grid"
+  # Variant swatches, keyed by package ID (one package of each colour). An attribute with no key stays
+  # as text. Reference: mv-swatches-config.html.
+  swatches:
+    color:
+      1: { hex: "#FFFFFF" }
+      2: { hex: "#808080" }
+      3: { hex: "#000000" }
 # SDK 0.4.27 per-slot line-item personalization (MV-only). Each slot gets its own
 # data-next-property input, so units of the same package with different values become
 # separate order lines. Set enabled:false to remove the field. property_key becomes the

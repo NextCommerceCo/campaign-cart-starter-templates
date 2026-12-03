@@ -13,12 +13,20 @@ promo_banner: # delete this block to remove the banner (see _includes/promo-bann
 scripts:
   - js/promo-timer.js
   - js/checkout.js
+  - js/mv-variant-swatches.js
   - js/checkout-olympus-mv-full.js
   - js/checkout-olympus-mv-selection.js
 select_step:
   selector_id: "main"
   # Bundle selector layout: "grid" (3-up desktop, current default) | "vertical" (stacked cards for 4+ options)
   selector_layout: "grid"
+  # Variant swatches, keyed by package ID (one package of each colour). An attribute with no key stays
+  # as text. Reference: mv-swatches-config.html.
+  swatches:
+    color:
+      1: { hex: "#FFFFFF" }
+      2: { hex: "#808080" }
+      3: { hex: "#000000" }
 checkout_step:
   selector_id: "main"
 # SDK 0.4.27 per-slot line-item personalization (MV-only). Off by default here; set enabled:true

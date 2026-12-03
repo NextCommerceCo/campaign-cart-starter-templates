@@ -5,7 +5,8 @@
   next_purpose: Olympus MV slot rendering target and slot template for the two-step select page.
   next_params:
     checkout_step:     object. selector_id.
-    select_step:       object. Fallback selector_id for select-page use.
+    select_step:       object. Fallback selector_id for select-page use; swatches (optional variant swatches:
+                       attribute code -> package id -> { image } | { hex }; see mv-swatches-config.html).
     selector_id:       string, fallback "main". Override for data-next-bundle-slots-for target.
   next_sdk_owns:
     - data-next-bundle-slots-for
@@ -18,7 +19,9 @@
 {% assign sel_id = selector_id | default: step.selector_id | default: 'main' -%}
 {% assign tpl_id = slot_template_id | default: 'mv-slot-template' -%}
 {% assign stage_id = slot_stage_id | default: 'bundle-slots-stage' -%}
+{% assign mv_swatches = select_step.swatches | default: checkout_step.swatches -%}
 <div data-next-catalog-component="mv-slot-stage">
+  {% campaign_include 'mv-swatches-config.html' swatches=mv_swatches key='select_step.swatches' %}
   <div data-next-bundle-slots-for="{{ sel_id }}" class="os-slots" id="{{ stage_id }}"></div>
   <template id="{{ tpl_id }}">
     <div class="next-slot">
