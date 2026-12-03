@@ -15076,6 +15076,12 @@ os-dropdown[next-variant-option="color"] os-dropdown-item.next-oos::after {
   margin-right: .5rem;
 }
 
+/* Image swatch (upsell_offer.swatches, upsells-mv.js): an <img> in the dot's place. */
+.os-card__option-swatch.cc-image {
+  object-fit: cover;
+  background-color: transparent;
+}
+
 /* SDK native variant selectors (select[data-variant-code]) */
 #bundle-slots-stage [data-next-variant-selectors] {
   display: grid;
