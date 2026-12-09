@@ -52,6 +52,8 @@ Use it in this order:
 
 The important boundary is: CampaignSpec/API owns package refs, shipping refs, vouchers, payment support, routing, tracking, footer links, and SEO. Starter templates own the stable SDK DOM shape and family-specific frontmatter vocabulary.
 
+Two shared upsell partial defaults live inside generated `_includes/upsell/` files rather than every demo page's frontmatter, so replace or hide both explicitly when building a merchant campaign: `upsell/offer-heading.html` renders five stars and `(19,569 Ratings)` / `4.8/5 - 19,569+ Reviews` whenever `upsell_offer.rating_text` is unset (replace with the merchant's real review figures or set `upsell_offer.show_rating: false`), and `upsell/header-bar.html` defaults its `logo` include parameter to `images/next-dark.svg` while `header_bar` in frontmatter picks only `steps` vs `logo` (pass `logo='<brand-logo-asset-path>'` on every upsell page's `upsell/header-bar.html` include alongside replacing the logo in `_includes/checkout-header.html` and `receipt.html`).
+
 Catalog component names should be generic by default. Use names like `upsell-offer` (the composable upsell shell; `offer_type` selects stepper / tier-pills / tier-cards / single / mv) when the SDK attributes and frontmatter contract are shared across families. Reserve family-specific names for surfaces with genuinely different SDK ownership or frontmatter contracts, such as MV configurable upsells.
 
 ## Template Reference Proof
