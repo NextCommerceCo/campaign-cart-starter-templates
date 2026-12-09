@@ -3582,6 +3582,10 @@ figcaption {
   overflow: auto;
 }
 
+.cart-items__list[data-next-order-items] {
+  max-height: none;
+}
+
 .cart-item {
   z-index: 0;
   justify-content: space-between;
@@ -14791,12 +14795,16 @@ os-dropdown[next-variant-option="color"] os-dropdown-item.next-oos::after {
 }
 /* Animation Attributes */
 @keyframes pageblock-pulse-upsell {
-  0% { transform: scale(0.9); }
-  50% { transform: scale(1.0); }
-  100% { transform: scale(0.9); }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.97); }
 }
 [pb-animate="pulse-upsell"] {
-  animation: pageblock-pulse-upsell 1.5s ease infinite!important;
+  animation: pageblock-pulse-upsell 0.9s ease-in-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  [pb-animate="pulse-upsell"] {
+    animation: none;
+  }
 }
 
 
