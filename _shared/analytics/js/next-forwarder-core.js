@@ -140,9 +140,12 @@
   var contactAdapters = [];
   var prospectHooked = false;
   var fieldHooked = false;
-  var EMAIL_SEL = '[data-next-checkout-field="email"], [os-checkout-field="email"]';
-  var PHONE_SEL = '[data-next-checkout-field="phone"], [os-checkout-field="phone"], input[type="tel"]';
-  var AM_SEL = '[data-next-checkout-field="accepts_marketing"], [os-checkout-field="accepts_marketing"]';
+  // SDK 0.5 checkout markup names its fields data-next-field="…"; 0.4 used data-next-checkout-field / os-checkout-field.
+  // Without the 0.5 names, field entry never sees the email and identity adapters (Triple Whale Contact) wait
+  // for the prospect cart.
+  var EMAIL_SEL = '[data-next-checkout-field="email"], [os-checkout-field="email"], [data-next-field="email"]';
+  var PHONE_SEL = '[data-next-checkout-field="phone"], [os-checkout-field="phone"], [data-next-field="phone"], input[type="tel"]';
+  var AM_SEL = '[data-next-checkout-field="accepts_marketing"], [os-checkout-field="accepts_marketing"], [data-next-field="accepts_marketing"]';
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var MIN_PHONE_DIGITS = 7; // mirrors the SDK's prospect threshold (MIN_PROSPECT_PHONE_DIGITS)
   var E164_RE = /^\+[1-9]\d{7,14}$/;

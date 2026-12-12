@@ -225,3 +225,38 @@ test('Triple Whale: no order Contact while triplewhale_contact_enabled is off', 
   r.push(ORDER);
   assert.deepEqual(r.calls, []);
 });
+
+// SDK 0.5 checkout fields are named data-next-field="…" (0.4: data-next-checkout-field / os-checkout-field).
+// A minimal element whose matches() understands the [attr="value"] and input[type="tel"] selectors the core uses.
+function field(attrs, value) {
+  return {
+    value,
+    type: attrs.type || 'text',
+    getAttribute: (k) => (k in attrs ? attrs[k] : null),
+    matches(selectors) {
+      return selectors.split(',').map((x) => x.trim()).some((sel) => {
+        const m = sel.match(/^(input)?\[([\w-]+)="([^"]*)"\]$/);
+        return !!m && attrs[m[2]] === m[3];
+      });
+    },
+  };
+}
+
+for (const [label, attrs] of [
+  ['SDK 0.5 data-next-field', { 'data-next-field': 'email', type: 'email' }],
+  ['SDK 0.4 data-next-checkout-field', { 'data-next-checkout-field': 'email', type: 'email' }],
+]) {
+  test(`field entry: a valid email typed into a ${label} input sends one contact`, async () => {
+    const r = load({ __triplewhaleName: 'shop.example.com', __triplewhaleContact: 'true', TriplePixel: () => {} });
+    const contacts = [];
+    r.fwd.register({
+      name: 'id', isActive: () => true, allowedEvents: null, map: {}, send() {},
+      contactRequiresMarketingConsent: false, contactOnFieldEntry: true,
+      onContact: (c) => contacts.push([c.email, c.source]),
+    });
+    const el = field(attrs, ' jane@example.com ');
+    for (const fn of r.listeners.blur || []) fn({ type: 'blur', target: el });
+    await new Promise((res) => setTimeout(res, 450));
+    assert.deepEqual(contacts, [['jane@example.com', 'field:blur']]);
+  });
+}
