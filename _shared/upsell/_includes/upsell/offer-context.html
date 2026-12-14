@@ -89,7 +89,9 @@
 {%- else -%}
   {%- assign display_tier = tiers | first -%}
   {%- assign display_items_json = display_tier.items_json -%}
-  {%- assign display_vouchers_json = display_tier.vouchers_json | default: default_vouchers_json -%}
+  {%- assign display_vouchers_json = display_tier.vouchers_json -%}
+  {%- comment -%} A product with no vouchers_json takes the offer's, as its accepted card does (upsell/offer-tier.html). {%- endcomment -%}
+  {%- if multi_product -%}{%- assign display_vouchers_json = display_tier.vouchers_json | default: default_vouchers_json -%}{%- endif -%}
   {%- assign display_quantity = display_tier.quantity | default: 1 -%}
 {%- endif -%}
 {%- assign package_name_path = 'package.' | append: package_id | append: '.name' -%}

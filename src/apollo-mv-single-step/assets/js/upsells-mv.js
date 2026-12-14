@@ -89,7 +89,7 @@ function setupBundleSlotVariantDropdowns(sdk) {
     cfg.valueOwner = {};   // value -> bundle id of the product that sells it
     cfg.productPkgs = {};  // bundle id -> that product's packages the shopper can buy
     cfg.products.forEach(function (product) {
-      var start = packages.filter(function (p) { return p.ref_id === product.package_id; })[0];
+      var start = packages.filter(function (p) { return String(p.ref_id) === String(product.package_id); })[0];
       if (!start) {
         console.warn('[upsells-mv] upsell_offer.products: package ' + product.package_id + ' is not in the campaign');
         return;
@@ -137,8 +137,12 @@ function setupBundleSlotVariantDropdowns(sdk) {
   // The SDK's own selects in the stage, by attribute code. They hold what the SDK's slot holds.
   function sdkSelects() {
     var out = {};
-    stage.querySelectorAll('select[data-next-variant-code]').forEach(function (sel) {
-      out[sel.getAttribute('data-next-variant-code')] = sel;
+    // Same three forms as variantSelectInField: SDK builds name these selects differently.
+    stage.querySelectorAll(
+      'select[data-next-variant-code], select[data-variant-code], select.next-slot-variant-select'
+    ).forEach(function (sel) {
+      var code = variantCodeFromSelect(sel);
+      if (code) out[code] = sel;
     });
     return out;
   }

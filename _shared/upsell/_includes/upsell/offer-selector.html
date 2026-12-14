@@ -79,7 +79,7 @@
 {%- endcomment -%}
 {%- assign mp_labels = offer.variant_labels | default: '' | split: ',' -%}
 <script type="application/json" id="upsell-products-config">
-{"selector_id":{{ selector_id | json }},"combined_attribute":{{ combined_attribute | json }},"carry_attribute":{{ carry_attribute | json }},"variant_labels":[{% for mp_label in mp_labels %}{% unless forloop.first %},{% endunless %}{{ mp_label | strip | json }}{% endfor %}],"products":[{% for i in (1..tier_count) %}{% campaign_include 'upsell/offer-tier.html' i=i %}{% unless forloop.first %},{% endunless %}{"bundle_id":{{ t_id | json }},"label":{{ t_label | json }},"package_id":{{ t_package_id }}}{% endfor %}]}
+{"selector_id":{{ selector_id | json }},"combined_attribute":{{ combined_attribute | json }},"carry_attribute":{{ carry_attribute | json }},"variant_labels":[{% for mp_label in mp_labels %}{% unless forloop.first %},{% endunless %}{{ mp_label | strip | json }}{% endfor %}],"products":[{% for i in (1..tier_count) %}{% campaign_include 'upsell/offer-tier.html' i=i %}{% unless forloop.first %},{% endunless %}{"bundle_id":{{ t_id | json }},"label":{{ t_label | json }},"package_id":{{ t_package_id | json }}}{% endfor %}]}
 </script>
 {%- endif %}
 {%- if offer.swatches %}
