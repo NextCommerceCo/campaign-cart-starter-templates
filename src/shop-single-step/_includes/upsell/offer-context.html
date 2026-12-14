@@ -17,6 +17,8 @@
     tier-cards → package_id + upsell_bundle_tiers[] { id, items_json, vouchers_json, label, hint, selected }  (or generated)
     tier-pills → package_id + upsell_bundle_tiers[] { id, items_json, vouchers_json, button_value, selected } (or generated)
     mv         → package_id + upsell_mv_tiers[] { id, quantity, vouchers_json, selected } (or generated) + upsells-mv.js
+    mv, several products in one picker → upsell_offer.products[] { id, label, package_id, selected, vouchers_json }
+                 (+ combined_attribute, carry_attribute) — see "Multi-product mv offer" below
   next_dont_touch: the *_path assigns — they are the only SDK display paths the offer partials read.
 
   Resolves every shared variable the upsell offer partials need, in ONE place. campaign_include shares
@@ -31,7 +33,30 @@
 {% endcomment %}
 {%- assign offer = upsell_offer -%}
 {%- assign upsell_type = offer_type | default: offer.type | default: 'stepper' -%}
-{%- assign package_id = offer.package_id | default: 3 -%}
+{%- comment -%} Multi-product mv offer (upsell_offer.products). One offer, several products in one picker: each
+     entry { id, label, package_id } becomes one configurable SDK card (one unit), and the SDK resolves that
+     product's variants, package and price as it does for any mv card. upsells-mv.js only switches which card is
+     active. A page without upsell_offer.products is not affected.
+       combined_attribute  attribute code whose menu lists that attribute's values for every product (default
+                           "color"); a value of another product activates that product's card. Its values
+                           must not repeat between products: a value belongs to the first product that has it.
+       carry_attribute     attribute code that keeps the shopper's choice when the product changes, e.g. the
+                           size (no default: nothing carries over when unset).
+       products[].vouchers_json  optional per product; falls back to upsell_offer.vouchers_json.
+     Attribute codes are the "code" of product_variant_attribute_values in the campaign API. The offer is one
+     unit of whichever product is active, so there are no quantity pills. {%- endcomment -%}
+{%- assign multi_product = false -%}
+{%- if upsell_type == 'mv' and offer.products and offer.products.size > 0 -%}
+  {%- assign multi_product = true -%}
+  {%- assign combined_attribute = offer.combined_attribute | default: 'color' -%}
+  {%- assign carry_attribute = offer.carry_attribute | default: '' -%}
+  {%- assign first_product = offer.products | first -%}
+{%- endif -%}
+{%- if multi_product -%}
+  {%- assign package_id = offer.package_id | default: first_product.package_id | default: 3 -%}
+{%- else -%}
+  {%- assign package_id = offer.package_id | default: 3 -%}
+{%- endif -%}
 {%- if upsell_type == 'single' -%}
   {%- assign selector_id = offer.selector_id | default: 'upsell-single' -%}
 {%- else -%}
@@ -39,7 +64,9 @@
 {%- endif -%}
 {%- assign display_selector_id = offer.display_selector_id | default: 'upsell-bundle-1x' -%}
 {%- assign display_bundle_id = offer.display_bundle_id | default: 'upsell-bundle-1x-card' -%}
-{%- if upsell_type == 'mv' -%}
+{%- if multi_product -%}
+  {%- assign tiers = offer.products -%}
+{%- elsif upsell_type == 'mv' -%}
   {%- assign tiers = upsell_mv_tiers -%}
 {%- else -%}
   {%- assign tiers = upsell_bundle_tiers -%}
@@ -63,7 +90,7 @@
 {%- else -%}
   {%- assign display_tier = tiers | first -%}
   {%- assign display_items_json = display_tier.items_json -%}
-  {%- assign display_vouchers_json = display_tier.vouchers_json -%}
+  {%- assign display_vouchers_json = display_tier.vouchers_json | default: default_vouchers_json -%}
   {%- assign display_quantity = display_tier.quantity | default: 1 -%}
 {%- endif -%}
 {%- assign package_name_path = 'package.' | append: package_id | append: '.name' -%}
@@ -105,7 +132,12 @@
 {%- if upsell_type == 'tier-cards' or upsell_type == 'tier-pills' or upsell_type == 'mv' -%}
   {%- capture tok_price_1x -%}<span data-next-display="bundle.{{ display_selector_id }}.price" data-next-format="currency">$0.00</span>{%- endcapture -%}
   {%- capture tok_discount_1x -%}<span data-next-display="bundle.{{ display_selector_id }}.discountPercentage" data-next-format="percentage">0%</span>{%- endcapture -%}
+  {%- if multi_product -%}
+    {%- comment -%} The cards are products, not quantity tiers: there is no highest tier to read. {%- endcomment -%}
+    {%- assign tok_discount_max = tok_discount_1x -%}
+  {%- else -%}
   {%- capture tok_discount_max -%}<span data-next-display="bundle.{{ selector_id }}-{{ tier_count }}x.discountPercentage" data-next-format="percentage">0%</span>{%- endcapture -%}
+  {%- endif -%}
 {%- else -%}
   {%- assign tok_price_1x = tok_price -%}
   {%- assign tok_discount_1x = tok_discount -%}

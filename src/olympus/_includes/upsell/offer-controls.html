@@ -46,6 +46,9 @@
   </div>
 </div>
 {%- elsif upsell_type == 'tier-pills' or upsell_type == 'mv' -%}
+{%- comment -%} Multi-product mv offer (upsell_offer.products): the cards are products, not quantities, so there are no
+     quantity pills, no "#" column and no header label row (each menu carries its own label). {%- endcomment -%}
+{%- unless multi_product -%}
 <div class="next-bundle-qty">
   <div class="next-bundle-qty__label">
     <div>{{ offer.quantity_label | default: 'Select Quantity' }}</div>
@@ -58,6 +61,7 @@
     {% endfor %}
   </div>
 </div>
+{%- endunless -%}
 {%- if upsell_type == 'mv' -%}
 {%- if order_personalization and order_personalization.enabled -%}
 {%- assign up_key = order_personalization.property_key | default: 'custom_text' -%}
@@ -73,6 +77,7 @@
 {%- endif -%}
 <div class="upsell_variants-wrapper">
   <div class="os-card__variants-container">
+    {%- unless multi_product %}
     <div class="os-card__upsell-grid cc-two-col">
       <div class="os-card__variant-number">
         <div class="os-card__variant-label-item"><div class="hide">#</div></div>
@@ -87,6 +92,7 @@
     <div class="os-card__variant-label">
       <div class="os-card__variant-label-number"></div>
     </div>
+    {%- endunless %}
     <div data-next-bundle-slots-for="{{ selector_id }}" class="os-card__variant-options" id="bundle-slots-stage"></div>
   </div>
 </div>

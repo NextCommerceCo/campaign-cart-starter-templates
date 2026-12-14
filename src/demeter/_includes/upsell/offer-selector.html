@@ -12,6 +12,7 @@
     tier-pills → one hidden card per tier; upsell/offer-controls.html buttons click them (initBundleQtyToggle)
     stepper    → one hidden card carrying data-next-quantity / min / max (SDK 0.4.18+ native bundleQuantity)
     mv         → one hidden configurable card per tier + the slot <template> the SDK clones per unit
+                 (upsell_offer.products: one card per product, plus the #upsell-products-config settings)
     tier-cards → nothing here (the visible tier grid in upsell/offer-controls.html IS the selector)
     single     → nothing here (package id on the offer wrapper; voucher selector sits outside the offer)
   Prices surface via remote data-next-display="bundle.<selector_id>.*" in upsell/offer-prices.html.
@@ -54,12 +55,34 @@
   <div role="button"
        data-next-bundle-card
        data-next-bundle-id="{{ t_id }}"
-       data-next-bundle-items='[{"packageId":{{ package_id }},"quantity":{{ t_quantity }},"configurable":true}]'
+       data-next-bundle-items='[{"packageId":{{ t_package_id }},"quantity":{{ t_quantity }},"configurable":true}]'
        data-next-bundle-vouchers='{{ t_vouchers_json }}'
        {% if t_selected %}data-next-selected="true"{% endif %}
        class="os-card{% if t_selected %} next-selected{% endif %}"></div>
   {% endfor %}
 </div>
+{%- if multi_product %}
+{%- comment -%}
+  Multi-product mv offer: settings for upsells-mv.js, from the page front matter (reference:
+  upsell/offer-context.html). The cards above are products, in menu order.
+
+      upsell_offer:
+        type: mv
+        vouchers_json: '["CODE"]'
+        combined_attribute: color         # attribute listed across every product
+        carry_attribute: size             # attribute kept when the product changes
+        products:
+          - { id: "upsell-a", label: "Product A", package_id: 1, selected: true }
+          - { id: "upsell-b", label: "Product B", package_id: 20 }
+
+  package_id is any one package of that product: the script reads the product's other packages, and their
+  attribute values, from the campaign data. No value names or package tables live in the page or the JS.
+{%- endcomment -%}
+{%- assign mp_labels = offer.variant_labels | default: '' | split: ',' -%}
+<script type="application/json" id="upsell-products-config">
+{"selector_id":{{ selector_id | json }},"combined_attribute":{{ combined_attribute | json }},"carry_attribute":{{ carry_attribute | json }},"variant_labels":[{% for mp_label in mp_labels %}{% unless forloop.first %},{% endunless %}{{ mp_label | strip | json }}{% endfor %}],"products":[{% for i in (1..tier_count) %}{% campaign_include 'upsell/offer-tier.html' i=i %}{% unless forloop.first %},{% endunless %}{"bundle_id":{{ t_id | json }},"label":{{ t_label | json }},"package_id":{{ t_package_id }}}{% endfor %}]}
+</script>
+{%- endif %}
 {%- if offer.swatches %}
 {%- comment -%}
   Variant swatches for the os-dropdown UI in upsells-mv.js, set in the page front matter:
@@ -100,10 +123,13 @@
   input is cloned per unit so each accepted upsell line can carry its own text (slot_personalization).
 {% endcomment %}
 <template id="upsell-slot-template">
-  <div class="os-card__upsell-grid cc-two-col">
+  {%- comment -%} A multi-product offer is one unit: no "#1" unit number column, and each menu keeps its own label. {%- endcomment -%}
+  <div class="os-card__upsell-grid {% if multi_product %}cc-one-col{% else %}cc-two-col{% endif %}">
+    {%- unless multi_product %}
     <div class="os-card__variant-number os-option grid-cell">
       <div data-next-bind="slot-number">#{slot.unitNumber}</div>
     </div>
+    {%- endunless %}
     <div>
       <div data-next-variant-selectors></div>
       {%- if slot_personalization and slot_personalization.enabled -%}
