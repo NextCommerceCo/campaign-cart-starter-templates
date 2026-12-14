@@ -76,9 +76,13 @@ window.nextReady = window.nextReady || [];
 window.nextReady.push(() => {
   handleStepTransition();
   handleCheckoutNavigate();
-  initExitIntentImage('https://placehold.co/600x400', async () => {
+  // initExitIntentImage reads window.next, which a queued nextReady callback cannot count on yet:
+  // register now when it is there, otherwise on the SDK's ready event.
+  const startExitIntent = () => initExitIntentImage('https://placehold.co/600x400', async () => {
     await next.applyCoupon('EXIT10');
   });
+  if (window.next) startExitIntent();
+  else window.addEventListener('next:initialized', startExitIntent, { once: true });
 });
 
 window.addEventListener('pageshow', (e) => {
