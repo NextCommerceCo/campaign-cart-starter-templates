@@ -69,7 +69,11 @@ function resetButtonSpinners() {
   if (selectInfo) selectInfo.style.display = '';
 }
 
-window.addEventListener('next:initialized', () => {
+// window.nextReady, not a next:initialized listener: this script is deferred, and on a repeat visit the SDK
+// boots from cached data before it loads, so the event is gone and the buttons never get their handlers.
+// nextReady runs the callback once either way.
+window.nextReady = window.nextReady || [];
+window.nextReady.push(() => {
   handleStepTransition();
   handleCheckoutNavigate();
   initExitIntentImage('https://placehold.co/600x400', async () => {
