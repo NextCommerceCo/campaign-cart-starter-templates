@@ -1154,7 +1154,7 @@ Every key the `_includes/upsell/*` partials read. Copy keys accept HTML and the 
 | `header_bar` | `steps` (default) · `logo` (include arg `variant=` overrides; `logo=` asset path) |
 | `upsell_hero` | `variant` band (default) · card · plain; `title`, `offer`, `suboffer` (band); `title`, `heading`, `text` (card, embeds `countdown_timer`); `title`, `text` (plain); `narrow` |
 | `countdown_timer` | `text`, `highlight`, `duration` (seconds, SDK timer) or `start` ("MM:SS", legacy), `persistence_id` |
-| `upsell_offer` | `type` tier-cards · tier-pills · stepper · single · mv; `package_id`; `selector_id`, `display_selector_id`, `display_bundle_id`; `voucher` (single); `bundle_id`, `items_json`, `vouchers_json`, `default_quantity`, `min_quantity`, `max_quantity` (stepper); `tier_count` (generated tiers); `variant_labels` (mv); `swatches` (mv: `<attribute code>: { <package id>: { image } | { hex } }`, hex on `color` only, absent = text); `pricing_mode` full_price (default, one row — shared contract) · discounted · compare_at · unit_total · unit_only; `price_rows` (force rows when `heading_prices`); copy: `pretitle`, `title`, `show_rating`, `rating_text`, `heading_prices`, `quantity_label`, `retail_label`, `price_label`, `unit_label`, `total_label`, `retail_shipping`, `offer_shipping`, `urgency_text`, `accept_text`, `accept_show_price`, `cta_note`, `social_proof`, `details_hint`, `ships_info_text` (legacy), `decline_text`, `closing_title`, `image`, `image_alt`, `image_display` (e.g. `package.image` — SDK swaps in the live package image for `media: image`) |
+| `upsell_offer` | `type` tier-cards · tier-pills · stepper · single · mv; `package_id`; `selector_id`, `display_selector_id`, `display_bundle_id`; `voucher` (single); `bundle_id`, `items_json`, `vouchers_json`, `default_quantity`, `min_quantity`, `max_quantity` (stepper); `tier_count` (generated tiers); `variant_labels` (mv); `swatches` (mv: `<attribute code>: { <package id>: { image } | { hex } }`, hex on `color` only, absent = text); `products[]` (mv, several products in one picker: `{ id, label, package_id, selected, vouchers_json }`; absent = one product) + `combined_attribute` (default `color`), `carry_attribute`; `pricing_mode` full_price (default, one row — shared contract) · discounted · compare_at · unit_total · unit_only; `price_rows` (force rows when `heading_prices`); copy: `pretitle`, `title`, `show_rating`, `rating_text`, `heading_prices`, `quantity_label`, `retail_label`, `price_label`, `unit_label`, `total_label`, `retail_shipping`, `offer_shipping`, `urgency_text`, `accept_text`, `accept_show_price`, `cta_note`, `social_proof`, `details_hint`, `ships_info_text` (legacy), `decline_text`, `closing_title`, `image`, `image_alt`, `image_display` (e.g. `package.image` — SDK swaps in the live package image for `media: image`) |
 | `upsell_bundle_tiers[]` / `upsell_mv_tiers[]` | optional — generated from `package_id` when absent; `id`, `items_json`, `vouchers_json`, `label`, `hint`, `button_value`, `selected` / `id`, `quantity`, `vouchers_json`, `selected` |
 | `upsell_layout` | `style` card (default) · box; `boxed`; `media` carousel · image · grid · video · none; `media_position` right · left; `media_align` center · top · sticky; `media_width` narrow · medium · wide (box); `show_bullets`, `show_ships_info`, `show_payment_logos`, `show_decline` (box), `decline_position` below · column (card) |
 | `offer_bullets[]` | strings or `{ text }` (demo bullets when absent) |
@@ -1217,7 +1217,55 @@ A bundle selector inside the offer carries the quantity; the −/+ controls poin
 - **References:** `apollo/checkout.html` (flagship tiered selector + Apollo layout); `apollo/upsell-bundle-stepper.html` (same **`.next-bundle-qty*`** stepper on upsell); `upsell-bundle-tier-pills.html` / `upsell-bundle-tier-cards.html` (tiered bundle tiers, same generic qty classes); **`apollo-mv-single-step/upsell-mv.html`** (tier pills + **`data-next-bundle-slots-for`** slot layout; checkout omits native checkout bundle qty). Styles: **`next-core.css`** (not upsell-only).
 - **Variant UI in staged bundle slots:** SDK-injected **native `<select>`** works **without** extra JS. **`setupBundleSlotVariantDropdowns()`** (custom **`os-dropdown`** UI) is **opt-in** — see file-header comments in **`checkout-apollo-mv-full.js`** / **`checkout-olympus-mv-full.js`** and **`upsells-mv.js`** on the MV templates.
 - **MV variant swatches — page front matter, never JS.** The MV slot dropdowns (checkout, two-step select page and MV upsell) show each value's name from the campaign API by default. A swatch appears only when the page sets a `swatches` map: **`checkout_step.swatches`** on a single-step MV checkout, **`select_step.swatches`** on the two-step select page, **`upsell_offer.swatches`** on the MV upsell. The map is attribute code → package ID → `{ image: <path under assets/ or full URL> }` or `{ hex: "#rrggbb" }` (hex on the `color` attribute only; every other attribute takes an image). Entries are keyed by **package ID**: `mv-variant-swatches.js` reads that package's value of the attribute from `next.getCampaignData()`, so one entry per value is enough and a value renamed in the store keeps its swatch. Load `js/mv-variant-swatches.js` in the page `scripts:` **before** `checkout-*-mv-full.js` / `upsells-mv.js`; without it every option shows text. Do not type value names or colours into the page or the JS, and do not set a `window` global. The attribute code is the `code` in a package's `product_variant_attribute_values`. An unknown attribute code or package ID is skipped with a console warning, so check the console in QA. **If an attribute is renamed or re-created in the store, check its code and update the front matter key.** Full reference: the header comments in `_includes/mv-swatches-config.html` and `_includes/upsell/offer-selector.html`.
+- **MV upsell with several products in one picker — `upsell_offer.products`.** An MV upsell normally offers one product. To let a range of products read as one (one Colour menu holding every product's colours), see [MV upsell: several products in one picker](#mv-upsell-several-products-in-one-picker) below.
 - **Updating an older MV checkout:** the checkout scripts no longer carry a built-in colour table, no longer read `window.BUNDLE_SLOT_COLOR_STYLES`, and no longer turn a colour name into a CSS colour. A campaign that relied on any of these shows text until its colours are set under `checkout_step.swatches` (or `select_step.swatches`).
+
+### MV upsell: several products in one picker
+
+The SDK builds a slot's variant menus from the packages of **one** product, so an MV upsell normally offers one product. When a range is sold as separate products (for example three styles of one item, each with its own colours and sizes), list them under `upsell_offer.products` and the shopper sees **one** picker: the colour menu holds every product's colours, and picking a colour that belongs to another product switches product behind the scenes. The SDK still resolves the package and the price.
+
+Available in the three MV families (`apollo-mv-single-step`, `olympus-mv-single-step`, `olympus-mv-two-step`), on a `type: mv` upsell page. A page without `products` is not affected.
+
+```yaml
+upsell_offer:
+  type: mv
+  title: "Add another one"          # set a title and media for the whole range (see the limits below)
+  vouchers_json: '["SPEC_UPSELL_COUPON"]'
+  combined_attribute: color         # the menu that lists every product's values (default: color)
+  carry_attribute: size             # kept when the shopper switches product (default: nothing carries)
+  variant_labels: "Colour,Size"     # optional menu labels, in menu order
+  products:
+    - id: "upsell-a"
+      label: "Product A"
+      package_id: SPEC_PRODUCT_A_PACKAGE_REF   # any one package of this product
+      selected: true
+    - id: "upsell-b"
+      label: "Product B"
+      package_id: SPEC_PRODUCT_B_PACKAGE_REF
+      # vouchers_json: '["OTHER_CODE"]'        # optional per product; falls back to upsell_offer.vouchers_json
+```
+
+**Steps**
+
+1. Start from the family's `upsell-mv.html`. It already loads the scripts the option needs: `js/upsells.js`, `js/mv-variant-swatches.js`, `js/upsells-mv.js`, in that order.
+2. Add `products`, one entry per product. `package_id` is any one package of that product: the script reads the product's other variants from the campaign data. Mark the product the offer starts on `selected: true`.
+3. Set `combined_attribute` to the attribute whose menu should hold every product's values.
+4. Set `carry_attribute` when one choice should survive a product switch (usually the size). When the new product does not sell the carried value, another available variant of the chosen value is picked and the menus show it.
+5. Set the coupon with `upsell_offer.vouchers_json`, or `vouchers_json` on a product when the codes differ.
+6. Remove `upsell_mv_tiers` if the page has it. It is ignored when `products` is set.
+
+**Check the campaign first**
+
+- **Attribute codes.** `combined_attribute` and `carry_attribute` take the `code` of `product_variant_attribute_values` on the packages in the campaign API, not the display name.
+- **No value shared between products.** Each value of `combined_attribute` must belong to one product. A value two products share is listed for the first product only and logs a console warning, so a range whose products share a colour name cannot use this option.
+
+**Limits**
+
+- **One unit.** The quantity pills are not rendered: the offer is one unit of the chosen product.
+- **Title and media do not follow the chosen product.** Without `upsell_offer.title` the heading shows the first product's package name. Set the title and the media for the range.
+- **Swatches work unchanged.** `upsell_offer.swatches` is keyed by package ID, so one entry per value covers every product.
+
+**QA.** Open the page with the browser console visible: an unknown package ID or attribute code logs an `[upsells-mv]` warning. Place one test order per product and confirm the upsell line carries the chosen variant at the offer price. Reference: the header comments in `_includes/upsell/offer-context.html` and `assets/js/upsells-mv.js`.
 
 ---
 

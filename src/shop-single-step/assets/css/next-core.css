@@ -7532,6 +7532,11 @@ figcaption {
   grid-template-columns: minmax(2.5rem, 2.5rem) 1fr;
 }
 
+/* MV upsell with several products in one picker (upsell_offer.products): one unit, so no "#" column. */
+.os-card__upsell-grid.cc-one-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .os-card__variant-label-items {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
