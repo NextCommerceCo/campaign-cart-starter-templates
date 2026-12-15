@@ -146,7 +146,7 @@ Registers every campaign. The `campaign` object in Liquid templates comes from h
   "my-campaign": {
     "name": "My Campaign",
     "entry_url": "presell",
-    "sdk_version": "0.5.2",
+    "sdk_version": "0.5.3",
     "store_name": "Acme Store",
     "store_url": "https://acme.com",
     "store_phone": "1-800-555-0100",
@@ -168,7 +168,7 @@ The top-level key is the campaign slug. Add any additional key to a campaign ent
 
 **`entry_url`** — optional. The page slug `npm run dev` opens in the browser (e.g. `"presell"`). Omit to use the kit default.
 
-**`sdk_version`** — must be a **pinned semver string** from the starter reference (e.g. `"0.5.2"`), never `"latest"`. A wrong or stale version causes subtle Campaign Cart runtime behaviour with no obvious build error.
+**`sdk_version`** — must be a **pinned semver string** from the starter reference (e.g. `"0.5.3"`), never `"latest"`. A wrong or stale version causes subtle Campaign Cart runtime behaviour with no obvious build error.
 
 **Per-campaign storage scope** — the SDK keeps the cart, checkout fields, order and visit per campaign automatically. On SDK 0.5 the scope is a hash of the API key plus the **funnel name**, read in this order: `data-funnel` on the SDK loader `<script>`, `window.nextConfig.funnel`, the `<meta name="next-funnel">` tag, then the first folder of the page's path. Every starter layout (`base.html`, `base-landing.html`, `base-presell.html`) renders `next-funnel` from `campaign.name`, so every page of a campaign gets the same scope whatever its URL shape. Two rules follow: **keep `next-funnel` identical on every page of a funnel** — the layouts render that default only for a page with no `meta_tags`; a page that sets `meta_tags` renders only the tags it lists, so it must restate `next-funnel` with the same value, or it falls back to the path folder and lands in a different scope — and give two campaigns that share an API key and a domain **different** names, or they share one cart. A funnel with no funnel name at all falls back to the first folder of the path; when its pages sit at the root (`/checkout/`, `/upsell/`), that is a different scope on every page: the order still completes, but `dl_purchase` fires again on each later page and the upsell's `dl_upsell_purchase` is lost, with no build or console error (browser-verified on 0.5.2). `window.nextConfig.storageScope` and `<meta name="next-storage-scope">` were the 0.4.34+ override (0.4.x hashed the API key plus a token from page depth); on 0.5 they no longer set the cart scope — use the funnel name.
 
@@ -557,7 +557,7 @@ The SDK is controlled entirely through HTML attributes. Do not write JavaScript 
 
 Hand-written address inputs (`data-next-checkout-field="address1" | "city" | "country" | "province" | "postal"`) still work — field names are the SDK's, not camelCase: `fname` / `lname` (SDK 0.4.39+ also accepts `first_name` / `last_name`, the orders-API names), `postal` (not `zip`) — but they are deprecated since 0.4.39; see the SDK's [checkout page guide — Contact and address](https://cart-sdk.nextcommerce.com/latest/pages/checkout-page/#contact-and-address).
 
-**SDK 0.4.39+ checkout behaviour (templates pin 0.5.2):**
+**SDK 0.4.39+ checkout behaviour (templates pin 0.5.3):**
 - **Phone field** — no longer uses intl-tel-input, so there is no `.iti` / `.iti__*` markup and CSS targeting it matches nothing. The SDK formats the number in the country's mask as the shopper types (`(415) 555-2671`), shows a flag `<img class="next-phone-flag">` inside the input's right edge (it follows the country select), and sends E.164 to the API. Restyle with `.next-phone-field` (the input's parent), `.next-phone-flag`, `.next-phone-input`. The SDK replaces the input's `placeholder` with `Phone*` / `Phone (Optional)`. Page JS reading `input.value` gets the national mask; from 0.4.41 the input carries `data-next-phone-e164` (the E.164 value) and `data-next-phone-country` — read those, never parse `input.value`.
 - **Content-Security-Policy** — country lists, address/phone rules, states and the detected country/currency come from `i18n-rules.nextcommerce.com`. A page that sets a CSP must allow that host in `connect-src` **and** `img-src` (the flag). From 0.4.41 the card fields are loaded by 29next's wrapper from `payments.29next.com` (`script-src`), which in turn loads Spreedly's hosted-fields SDK and mounts its iframes from `core.spreedly.com` — allow that host in `script-src` **and** `frame-src` too. A policy that omits either host shows no card fields. The templates set no CSP.
 - **Enter** in a checkout field moves to the next field; only the submit button places the order. **Emoji** are rejected in every field.
