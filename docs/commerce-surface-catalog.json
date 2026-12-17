@@ -191,6 +191,7 @@
         "max_quantity",
         "tier_count",
         "variant_labels",
+        "swatches",
         "products",
         "combined_attribute",
         "carry_attribute",
