@@ -979,43 +979,139 @@
           "completed_at": "2026-12-03T23:58:07Z"
         }
       ]
+    },
+    "sdk-0.5.2-2026-12-14": {
+      "sdk_version": "0.5.2",
+      "source": {
+        "sha": "45421a0610c14ec7cb45be3ed3b9c763f416f6cd",
+        "fingerprint": "git-index-sha256:441ab68cca5091f30ffc1ecf21b59e0226007d42788aad3e594a5ac5ed912a4e"
+      },
+      "verified_at": "2026-12-14T03:27:40Z",
+      "checks": [
+        {
+          "name": "lint-sdk",
+          "status": "passed",
+          "url": "https://github.com/NextCommerceCo/campaign-cart-starter-templates/actions/runs/49205438640",
+          "completed_at": "2026-12-14T03:27:40Z"
+        }
+      ]
+    },
+    "sdk-0.5.2-2026-12-14.2": {
+      "sdk_version": "0.5.2",
+      "source": {
+        "sha": "0b8dea1c190cdfcd5167c466bb5d532035c447ec",
+        "fingerprint": "git-index-sha256:9b0af71023102a1c179ee4c5d16a75b9bb41cb19661289ee633499851122df5a"
+      },
+      "verified_at": "2026-12-14T03:55:55Z",
+      "checks": [
+        {
+          "name": "lint-sdk",
+          "status": "passed",
+          "url": "https://github.com/NextCommerceCo/campaign-cart-starter-templates/actions/runs/49208674539",
+          "completed_at": "2026-12-14T03:55:55Z"
+        }
+      ]
+    },
+    "sdk-0.5.2-2026-12-14.3": {
+      "sdk_version": "0.5.2",
+      "source": {
+        "sha": "29e2746aa0e057291a3ffef4df682d45b0bdba88",
+        "fingerprint": "git-index-sha256:bede8a2fb1c7bcf01ba719d88eb28a80836353bc0f8e7da45453e068e1a80f6d"
+      },
+      "verified_at": "2026-12-14T05:57:32Z",
+      "checks": [
+        {
+          "name": "lint-sdk",
+          "status": "passed",
+          "url": "https://github.com/NextCommerceCo/campaign-cart-starter-templates/actions/runs/49223253462",
+          "completed_at": "2026-12-14T05:57:32Z"
+        }
+      ]
+    },
+    "sdk-0.5.3-2026-12-15": {
+      "sdk_version": "0.5.3",
+      "source": {
+        "sha": "22afe7ecfaeef262dfedac08b3114fc3f5a75a76",
+        "fingerprint": "git-index-sha256:4090328df2d6be37c01d94734c1dc1897752dfb3868415de2022a631681b9b32"
+      },
+      "verified_at": "2026-12-15T23:17:15Z",
+      "checks": [
+        {
+          "name": "lint-sdk",
+          "status": "passed",
+          "url": "https://github.com/NextCommerceCo/campaign-cart-starter-templates/actions/runs/49672112325",
+          "completed_at": "2026-12-15T23:17:15Z"
+        }
+      ]
+    },
+    "sdk-0.5.3-2026-12-17": {
+      "sdk_version": "0.5.3",
+      "source": {
+        "sha": "ee138e80c6114437178f780dec07d58cacb49694",
+        "fingerprint": "git-index-sha256:b6dc6721cb229796f3f384a3db882684d17b798634a3b58ea296d72bb98be0c8"
+      },
+      "verified_at": "2026-12-17T03:11:42Z",
+      "checks": [
+        {
+          "name": "lint-sdk",
+          "status": "passed",
+          "url": "https://github.com/NextCommerceCo/campaign-cart-starter-templates/actions/runs/49965486026",
+          "completed_at": "2026-12-17T03:11:42Z"
+        }
+      ]
+    },
+    "sdk-0.5.3-2026-12-19": {
+      "sdk_version": "0.5.3",
+      "source": {
+        "sha": "025cd56ee673720f63ad848ec240f79541ea2d4c",
+        "fingerprint": "git-index-sha256:2e749eb4df5ae836b890ba3270c5c885c53e0e904b3a9e153e7816bd6bf96af3"
+      },
+      "verified_at": "2026-12-19T08:49:45Z",
+      "checks": [
+        {
+          "name": "lint-sdk",
+          "status": "passed",
+          "url": "https://github.com/NextCommerceCo/campaign-cart-starter-templates/actions/runs/50467249964",
+          "completed_at": "2026-12-19T08:49:45Z"
+        }
+      ]
     }
   },
   "families": {
     "apollo": {
-      "evidence": "sdk-0.5.2-2026-12-03.4",
+      "evidence": "sdk-0.5.3-2026-12-19",
       "campaigns_os_status": "certified"
     },
     "olympus": {
-      "evidence": "sdk-0.5.2-2026-12-03.4",
+      "evidence": "sdk-0.5.3-2026-12-19",
       "campaigns_os_status": "certified"
     },
     "apollo-mv-single-step": {
-      "evidence": "sdk-0.5.2-2026-12-03.4",
+      "evidence": "sdk-0.5.3-2026-12-19",
       "campaigns_os_status": "certified"
     },
     "olympus-mv-single-step": {
-      "evidence": "sdk-0.5.2-2026-12-03.4",
+      "evidence": "sdk-0.5.3-2026-12-19",
       "campaigns_os_status": "certified"
     },
     "olympus-mv-two-step": {
-      "evidence": "sdk-0.5.2-2026-12-03.4",
+      "evidence": "sdk-0.5.3-2026-12-19",
       "campaigns_os_status": "certified"
     },
     "demeter": {
-      "evidence": "sdk-0.5.2-2026-12-03.4",
+      "evidence": "sdk-0.5.3-2026-12-19",
       "campaigns_os_status": "certified"
     },
     "shop-single-step": {
-      "evidence": "sdk-0.5.2-2026-12-03.4",
+      "evidence": "sdk-0.5.3-2026-12-19",
       "campaigns_os_status": "certified"
     },
     "shop-three-step": {
-      "evidence": "sdk-0.5.2-2026-12-03.4",
+      "evidence": "sdk-0.5.3-2026-12-19",
       "campaigns_os_status": "certified"
     },
     "landing": {
-      "evidence": "sdk-0.5.2-2026-12-03.4",
+      "evidence": "sdk-0.5.3-2026-12-19",
       "campaigns_os_status": "not_applicable"
     }
   }

@@ -18,7 +18,8 @@ function storage(entries = {}) {
 }
 
 // fields: { 'data-next-checkout-field value': { value, e164 } }
-function load({ win = {}, cookie = '', fields = {}, store = { visitor_id__abc: 'vid-123' }, forwarder = true } = {}) {
+// fields05: [{ key: 'data-next-field value', value, e164, billing }] — billing = inside data-next-address="billing"
+function load({ win = {}, cookie = '', fields = {}, fields05 = [], store = { visitor_id__abc: 'vid-123' }, forwarder = true } = {}) {
   const fbq = [];
   const timers = [];
   const listeners = {};
@@ -31,6 +32,16 @@ function load({ win = {}, cookie = '', fields = {}, store = { visitor_id__abc: '
       if (!f) return null;
       if (sel.includes('[data-next-phone-e164]') && !f.e164) return null;
       return { value: f.value || '', getAttribute: (a) => (a === 'data-next-phone-e164' ? f.e164 || null : null) };
+    },
+    querySelectorAll(sel) {
+      const keys = [...sel.matchAll(/data-next-field="([^"]+)"/g)].map((m) => m[1]);
+      return fields05
+        .filter((f) => keys.includes(f.key) && (!sel.includes('[data-next-phone-e164]') || f.e164))
+        .map((f) => ({
+          value: f.value || '',
+          getAttribute: (a) => (a === 'data-next-phone-e164' ? f.e164 || null : null),
+          closest: (c) => (f.billing && c === '[data-next-address="billing"]' ? {} : null),
+        }));
     },
   };
   const window = Object.assign({
@@ -194,4 +205,49 @@ test('E.164 minimum matches the core: 7 digits after "+" is kept', () => {
   const r = load({ win: { __metaAdvancedMatching: 'true' } });
   r.adapter.send('Purchase', {}, { event: 'dl_purchase', user_properties: { customer_phone: '+2901234' } });
   assert.equal(r.fbq[0][2].ph, '2901234');
+});
+
+// SDK 0.5 pages can name their fields data-next-field="…", with the API names for name and address keys.
+test('SDK 0.5 data-next-field names: the form is read like the 0.4 names', () => {
+  const r = load({
+    win: { __metaAdvancedMatching: 'true' },
+    fields05: [
+      { key: 'email', value: ' Jane@Example.com ' },
+      { key: 'phone', value: '(650) 555-0194', e164: '+16505550194' },
+      { key: 'first_name', value: ' Jane ' },
+      { key: 'last_name', value: 'Doe' },
+      { key: 'city', value: 'San Jose' },
+      { key: 'state', value: 'CA' },
+      { key: 'postcode', value: '95112' },
+      { key: 'country', value: 'US' },
+    ],
+  });
+  r.adapter.send('AddPaymentInfo', {}, { event: 'dl_add_payment_info' });
+  assert.deepEqual(r.fbq, [['init', '123456', {
+    em: 'jane@example.com', ph: '16505550194', fn: 'jane', ln: 'doe', ct: 'sanjose', st: 'ca', zp: '95112', country: 'us',
+  }]]);
+});
+
+test('SDK 0.5 names: a key inside the billing address block is not read as the shipping field', () => {
+  const r = load({
+    win: { __metaAdvancedMatching: 'true' },
+    fields05: [
+      { key: 'email', value: 'jane@example.com' },
+      { key: 'city', value: 'Billingtown', billing: true },
+      { key: 'city', value: 'Shipville' },
+      { key: 'postcode', value: '10001', billing: true },
+    ],
+  });
+  r.adapter.send('AddPaymentInfo', {}, { event: 'dl_add_payment_info' });
+  assert.deepEqual(r.fbq, [['init', '123456', { em: 'jane@example.com', ct: 'shipville' }]]);
+});
+
+test('a 0.4 data-next-checkout-field wins over a 0.5-named field for the same value', () => {
+  const r = load({
+    win: { __metaAdvancedMatching: 'true' },
+    fields: { email: { value: 'old@example.com' } },
+    fields05: [{ key: 'email', value: 'new@example.com' }, { key: 'last_name', value: 'Doe' }],
+  });
+  r.adapter.send('AddPaymentInfo', {}, { event: 'dl_add_payment_info' });
+  assert.deepEqual(r.fbq, [['init', '123456', { em: 'old@example.com', ln: 'doe' }]]);
 });

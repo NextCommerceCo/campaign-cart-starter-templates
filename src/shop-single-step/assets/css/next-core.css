@@ -187,6 +187,19 @@ html.next-display-ready [data-next-await] * {
   opacity: 1;
 }
 
+/* A closed dropdown menu inside an awaited block stays transparent, so it fades out on close
+   (the rule above would otherwise hold it opaque until its visibility flips). */
+html.next-display-ready [data-next-await] [os-element="dropdown-menu"]:not(.show) {
+  opacity: 0;
+}
+
+/* A swatch in a dropdown menu must not transition the visibility it inherits from the menu: with
+   "transition: all" it stays on screen for its own duration after the menu has closed. */
+[os-element="dropdown-menu"] .os-card__option-swatch,
+#bundle-slots-stage [os-element="dropdown-menu"] .os-card__option-swatch {
+  transition-property: background-color, border-color, box-shadow, transform;
+}
+
 html.next-display-ready [data-next-await]::before {
   display: none;
 }
@@ -7521,6 +7534,11 @@ figcaption {
 
 .os-card__upsell-grid.cc-two-col {
   grid-template-columns: minmax(2.5rem, 2.5rem) 1fr;
+}
+
+/* MV upsell with several products in one picker (upsell_offer.products): one unit, so no "#" column. */
+.os-card__upsell-grid.cc-one-col {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .os-card__variant-label-items {
