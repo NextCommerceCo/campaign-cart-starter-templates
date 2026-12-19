@@ -3595,6 +3595,10 @@ figcaption {
   overflow: auto;
 }
 
+.cart-items__list[data-next-order-items] {
+  max-height: none;
+}
+
 .cart-item {
   z-index: 0;
   justify-content: space-between;
@@ -14815,6 +14819,11 @@ os-dropdown[next-variant-option="color"] os-dropdown-item.next-oos::after {
 }
 [pb-animate="pulse-upsell"] {
   animation: pageblock-pulse-upsell 1.5s ease infinite!important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [pb-animate="pulse-upsell"] {
+    animation: none !important;
+  }
 }
 
 

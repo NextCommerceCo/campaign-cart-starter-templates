@@ -11,13 +11,15 @@
     cta_style: include arg. box → the same .button as every upsell CTA with the live price appended, social
       proof, centered payment logos, no ships-info (the upsell-single look).
     offer.accept_text (default "Yes, Add to My Order"), offer.accept_show_price: true appends the live price,
+    offer.cta_animation: pulse (default) | none — renders pb-animate="pulse-upsell" only when pulse,
     offer.cta_note (line under the button, e.g. "We will ship it FREE in the same order"),
     ships-from row → upsell/ships-info.html (ships_info { icon, flag, text }; upsell_layout.show_ships_info: false hides),
     offer.social_proof (green success pill).
   next_dont_touch: data-next-upsell-action, data-next-display, data-next-format
 {% endcomment %}
+{%- assign cta_animation = offer.cta_animation | default: 'pulse' -%}
 {%- if cta_style == 'box' -%}
-<a {% if proxy %}data-upsell-proxy="add"{% else %}data-next-upsell-action="add"{% endif %} href="#" class="button cc-xl" pb-animate="pulse-upsell">
+<a {% if proxy %}data-upsell-proxy="add"{% else %}data-next-upsell-action="add"{% endif %} href="#" class="button cc-xl"{% if cta_animation == 'pulse' %} pb-animate="pulse-upsell"{% endif %}>
   <div data-button="content" class="button_content"><div>{{ offer.accept_text | default: 'Yes, Add To My Order For' }}{% unless offer.accept_show_price == false %} <span data-next-display="{{ price_path }}" data-next-format="currency">$9.99</span>{% endunless %}</div></div>
 </a>
 {%- if offer.cta_note %}<p class="upsell-cta__note">{% campaign_include 'upsell/copy.html' text=offer.cta_note %}</p>{% endif %}
@@ -30,7 +32,7 @@
 {%- endunless %}
 {%- endunless %}
 {%- else -%}
-<a {% if proxy %}data-upsell-proxy="add"{% else %}data-next-upsell-action="add"{% endif %} href="#" class="button cc-xl" pb-animate="pulse-upsell">
+<a {% if proxy %}data-upsell-proxy="add"{% else %}data-next-upsell-action="add"{% endif %} href="#" class="button cc-xl"{% if cta_animation == 'pulse' %} pb-animate="pulse-upsell"{% endif %}>
   <div data-button="content" class="button_content"><div>{{ offer.accept_text | default: 'Yes, Add to My Order' }}{% if offer.accept_show_price %} <span data-next-display="{{ price_path }}" data-next-format="currency">$24.95</span>{% endif %}</div></div>
 </a>
 {%- if offer.cta_note %}
