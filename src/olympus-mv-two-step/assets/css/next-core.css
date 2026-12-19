@@ -14813,15 +14813,16 @@ os-dropdown[next-variant-option="color"] os-dropdown-item.next-oos::after {
 }
 /* Animation Attributes */
 @keyframes pageblock-pulse-upsell {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(0.97); }
+  0% { transform: scale(0.9); }
+  50% { transform: scale(1.0); }
+  100% { transform: scale(0.9); }
 }
 [pb-animate="pulse-upsell"] {
-  animation: pageblock-pulse-upsell 0.9s ease-in-out 2;
+  animation: pageblock-pulse-upsell 1.5s ease infinite!important;
 }
 @media (prefers-reduced-motion: reduce) {
   [pb-animate="pulse-upsell"] {
-    animation: none;
+    animation: none !important;
   }
 }
 
