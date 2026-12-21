@@ -1,14 +1,13 @@
 # Campaign Cart Starter Templates
 
-Starter templates for building headless campaign funnels using **[next-campaign-page-kit](https://github.com/NextCommerceCo/next-campaign-page-kit)** and the [Campaign Cart SDK](https://cart-sdk.nextcommerce.com/latest/) by NextCommerce.
+Starter templates for building headless campaign funnels using **[next-campaign-page-kit](https://github.com/NextCommerceCo/campaign-page-kit)** and the [Campaign Cart SDK](https://cart-sdk.nextcommerce.com/latest/) by NextCommerce.
 
 
 ## Getting started
 
-> [!IMPORTANT]
-> **Prerequisite:** You need a [Next Commerce](https://www.nextcommerce.com/) store with a campaign already set up in the Campaigns App. The init flow will prompt for your **Campaigns App API key**, which you'll find in your store's Campaigns App. See the [Campaigns App guide](https://developers.nextcommerce.com/docs/campaigns/#getting-started) for how to create one.
+Start with the [campaign build guide](https://developers.nextcommerce.com/docs/agent-setup). You can preview the layout before connecting a store. Connect the intended campaign and confirm its offers before testing checkout.
 
-Three commands in a fresh directory:
+In a fresh directory, install Page Kit and choose a template.
 
 ```bash
 mkdir my-campaigns && cd my-campaigns
@@ -23,7 +22,7 @@ npx campaign-init
 2. Asks for your **campaign name** (display) and **slug** (URL path, e.g. `/my-campaign/`)
 3. Downloads only the chosen template's `src/<slug>/` files into your project
 4. Adds the matching entry to your `_data/campaigns.json` under your slug
-5. Optionally writes your [Campaigns App API key](https://developers.nextcommerce.com/docs/campaigns) to `assets/config.js`
+5. Optionally writes your [Campaigns API key](https://developers.nextcommerce.com/docs/campaigns) to `assets/config.js`
 
 Then start developing:
 
@@ -42,7 +41,7 @@ That's it, you've got your first campaign up and running on your local machine r
 
 ## Available templates
 
-### Current — SDK 0.4.x
+Each family pins its SDK version in [the campaign registry](_data/campaigns.json).
 
 Each checkout template includes presell + landing pages, all upsell variants, and a receipt — copy the whole folder to get the full funnel.
 
@@ -94,7 +93,7 @@ Starter `bump-check01.html` order bumps default to a single visible sale price r
 
 All four bump partials (`bump-check01/02/03.html`, `bump-switch01.html`) are now a single canonical source in `_shared/checkout/_includes/`, generated into every family by `npm run sync:shared` — edit the `_shared` source, never a family copy.
 
-**Promo banner** — every checkout family renders the top promo bar at build time from `promo_banner` page frontmatter via `promo-banner.html` (canonical in `_shared/checkout/_includes/`). Delete the `promo_banner` block to remove the banner: nothing renders and no space is reserved. `promo_banner.variant` is `slim` (default, the Apollo one-liner) or `classic` (promo-code bar with optional top bar and countdown). To switch sales, edit `promo_banner` and redeploy; there is no date schedule. `?banner=n` and `?topbar=on|off` are applied before first paint. The old `<promo-banner>` web component and `promo-banner.js` are gone: they built the bar after paint and shifted the whole checkout down (issue #233). Full contract: [docs/campaign-page-kit-template-context.md](docs/campaign-page-kit-template-context.md#configuring-the-promo-banner-and-timer).
+**Promo banner** — every checkout family renders the top promo bar at build time from `promo_banner` page frontmatter via `promo-banner.html` (canonical in `_shared/checkout/_includes/`). Delete the `promo_banner` block to remove the banner: nothing renders and no space is reserved. `promo_banner.variant` is `slim` (default, the Apollo one-liner) or `classic` (promo-code bar with optional top bar and countdown). To switch sales, edit `promo_banner` and redeploy; there is no date schedule. `?banner=n` and `?topbar=on|off` are applied before first paint. The old `<promo-banner>` web component and `promo-banner.js` are gone: they built the bar after paint and shifted the whole checkout down (issue #233). Full contract: [docs/campaign-page-kit-reference.md](docs/campaign-page-kit-reference.md#configuring-the-promo-banner-and-timer).
 
 ### Template configuration (Apollo and MV)
 
@@ -104,7 +103,7 @@ All four bump partials (`bump-check01/02/03.html`, `bump-switch01.html`) are now
 
 **MV `selector_layout`** — on `apollo-mv-single-step`, `olympus-mv-single-step`, and `olympus-mv-two-step`, set `selector_layout: "grid" | "vertical"` under `checkout_step` (single-step) or `select_step` (two-step). Default `"grid"` keeps the current 3-up desktop layout; `"vertical"` stacks cards with `mv-cards--vertical`.
 
-**MV variant swatches** — on the same three families, the slot dropdowns show each variant value as text unless the page front matter names a swatch for it: `checkout_step.swatches` (single-step checkout), `select_step.swatches` (two-step select page), `upsell_offer.swatches` (MV upsell). The shape is attribute code → package ID → `{ image }` or `{ hex }` (hex on `color` only). No colour names live in JavaScript. Pages load `js/mv-variant-swatches.js` before the MV checkout / upsell script. Full contract: `docs/campaign-page-kit-template-context.md`.
+**MV variant swatches** — on the same three families, the slot dropdowns show each variant value as text unless the page front matter names a swatch for it: `checkout_step.swatches` (single-step checkout), `select_step.swatches` (two-step select page), `upsell_offer.swatches` (MV upsell). The shape is attribute code → package ID → `{ image }` or `{ hex }` (hex on `color` only). No colour names live in JavaScript. Pages load `js/mv-variant-swatches.js` before the MV checkout / upsell script. Full contract: `docs/campaign-page-kit-reference.md`.
 
 **Two bump slots (Apollo and Apollo MV)** — `selector_order_bump_variant` controls the product-card `check03` bump immediately below the bundle/MV selector (`"check03"` or `"none"`). `order_bump_variant` controls only the later `.order-bumps` form-section slot (`"check01"`, `"switch01"`, `"check01+switch01"`, etc.) — not every bump on the page. Configure `check03` via `order_bump.check03.*` frontmatter only.
 
@@ -122,7 +121,7 @@ npm run build            # build all campaigns to _site/
 npm run clone            # duplicate an existing local campaign to a new slug
 npm run compress         # optimise images
 npm run compress:preview # preview compression savings without writing files
-npm run config           # set Campaigns App API keys
+npm run config           # set Campaigns API keys
 npm run start            # interactive launcher (dev / compress / clone / config menu)
 npm run migrate          # migrate campaigns.json from old array format to current key-based format
 ```
@@ -131,27 +130,15 @@ npm run migrate          # migrate campaigns.json from old array format to curre
 
 ## Deploy your campaign
 
-See [docs/campaign-page-kit-template-context.md](docs/campaign-page-kit-template-context.md) for deployment instructions covering Netlify, Vercel, GitHub Pages, and generic static hosting.
+See [docs/campaign-page-kit-reference.md](docs/campaign-page-kit-reference.md) for deployment instructions covering Netlify, Vercel, GitHub Pages, and generic static hosting.
 
 ---
 
-## AI development rules
+## Working with a coding agent
 
-Copy [docs/campaign-page-kit-template-context.md](docs/campaign-page-kit-template-context.md) into your project root as `CLAUDE.md` before using an AI assistant to build or modify templates.
+When creating a new campaign, choose your editor in the setup prompt or pass `--ai-context` with `codex`, `claude`, `cursor` or `copilot`. Choose `none` to skip writing instructions. Page Kit writes the [short project guide](docs/campaign-page-kit-template-context.md) to the selected tool’s location. Pass `--keep-ai-context` to preserve a file you have already edited.
 
-```bash
-curl -o CLAUDE.md https://raw.githubusercontent.com/NextCommerceCo/campaign-cart-starter-templates/main/docs/campaign-page-kit-template-context.md
-```
-
-Or pass `--ai-context claude` to `campaign-init` and it will write `CLAUDE.md` automatically during setup. Re-running `campaign-init --ai-context claude` refreshes it from the latest upstream; add `--keep-ai-context` to preserve any hand edits. Other supported targets: `--ai-context cursor` (`.cursor/rules/`), `--ai-context copilot` (`.github/copilot-instructions.md`), `--ai-context codex` (`AGENTS.md`).
-
-This gives your AI assistant the context it needs to work correctly with Campaign Cart templates — project structure, Liquid filters, SDK attributes, config, and task checklists. Without it, the assistant will not know the correct SDK version, required `campaigns.json` fields, or how to use `campaign_asset` / `campaign_link` / `campaign_include`.
-
-Pre-checkout **landing** and **presell** deep dive (Tailwind production build, same-slug presell, CTAs): [docs/pre-checkout-pages.md](docs/pre-checkout-pages.md).
-
-Commerce surface routing for agents and contributors: [docs/commerce-surface-catalog.md](docs/commerce-surface-catalog.md). Use this catalog to map designed HTML to template-family commerce surfaces, and ask for a human checkpoint when family confidence is ambiguous.
-
-For other AI tools: Cursor loads rules from `.cursor/rules/`, Windsurf from `.windsurfrules`. The file content works for all of them — only the filename/location differs.
+For an existing project, start with its own instructions. Read the [template reference](docs/campaign-page-kit-reference.md) for Liquid, configuration, SDK examples and task checklists. The [pre-checkout guide](docs/pre-checkout-pages.md) covers landing and presell pages. The [surface catalog](docs/commerce-surface-catalog.md) maps checkout, upsell and receipt components to each family.
 
 ---
 
