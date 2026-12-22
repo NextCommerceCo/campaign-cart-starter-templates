@@ -1,6 +1,6 @@
 # Working on a NEXT campaign
 
-Use the existing project and the requested change as your starting point. The [campaign build guide](https://developers.nextcommerce.com/docs/agent-setup) covers a new build, an existing site, a saved plan and a verified test order.
+Start with the existing project and the requested change. The [campaign build guide](https://developers.nextcommerce.com/docs/agent-setup) explains what to provide. Follow the [full agent instructions](https://developers.nextcommerce.com/agent-setup/prompt.md) for setup, checkout verification and launch.
 
 ## Before editing
 
@@ -22,12 +22,14 @@ Use local source and the matching template revision first. The links below show 
 
 Preserve campaign and store identity, package and shipping `ref_id` values, quantities, discounts, renewal terms, payment fields and tracking bindings. On a clone, inventory these and replace only confirmed bindings for the destination. Treat starter prices, keys, ratings and vouchers as examples. If details are missing, continue with a local preview, state what is unverified and ask for the missing inputs together.
 
-Keep credentials out of logs, prompts and commits. Never put an Admin token in browser code. Obtain separate approval for store access, store changes, test orders, external analytics sends and deployment.
+Keep credentials out of logs, prompts and commits. Never put an Admin token in browser code. Obtain separate approval for store access, store changes, test orders, external analytics sends, deployment and publishing.
 
 ## Verify and hand off
 
 Run the project's build and applicable checks. For Page Kit, `npm run build` builds every campaign. Inspect the intended routes under `_site/`. Use the [task checklists](https://github.com/NextCommerceCo/campaign-cart-starter-templates/blob/main/docs/campaign-page-kit-reference.md#task-checklists) for the parts you changed.
 
-If the funnel has upsells, open each upsell first in a fresh session and confirm the cart stays unchanged. With approval, use a test card and check both accept and skip paths. Compare the checkout, receipt and saved test order against the approved items and totals using the build guide.
+Never place orders on a demo campaign, even with a test card. Confirm the preview uses the intended campaign before testing checkout.
+
+If the funnel has upsells, open each upsell first in a fresh session and confirm the cart stays unchanged. With approval, use a test card and check both accept and skip paths. Compare the checkout, receipt and saved test order against the approved items and totals.
 
 Report changed files, commands, evidence, gaps and the next step. Distinguish a successful local build from verified checkout behavior and approval to launch.

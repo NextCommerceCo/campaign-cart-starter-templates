@@ -22,6 +22,7 @@ test('the project guide works away from the starter checkout and links to real r
   assert.doesNotMatch(context, /CLAUDE\.md|AGENTS\.md|--ai-context|\.cursor\/rules|copilot-instructions/i);
   const links = [...context.matchAll(/\]\(([^)]+)\)/g)].map(match => match[1]);
   assert.ok(links.includes('https://developers.nextcommerce.com/docs/agent-setup'));
+  assert.ok(links.includes('https://developers.nextcommerce.com/agent-setup/prompt.md'));
   const reference = 'https://github.com/NextCommerceCo/campaign-cart-starter-templates/blob/main/docs/';
   assert.ok(links.some(link => link.startsWith(reference + 'campaign-page-kit-reference.md#')));
   for (const link of links) {
