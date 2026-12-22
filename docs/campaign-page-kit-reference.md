@@ -325,7 +325,7 @@ Resolves to the campaign-relative path. Use for all local assets.
 <img src="{{ 'images/logo.png' | campaign_asset }}" alt="Logo">
 ```
 
-**NEXT-hosted assets.** Use the published `https://cdn.cachebucket.com/…` URL for files hosted by NEXT. Reserve `campaign_asset` for local campaign files.
+**NEXT-hosted assets.** Use the published `https://cdn.cachebucket.com/…` URL for files hosted by NEXT. If given a `cdn.29next.store` URL, change only the host. The path is the same on both. Reserve `campaign_asset` for local campaign files.
 
 ### `campaign_link`
 Generates a clean URL for inter-page navigation. Strips `.html`, adds trailing slash, prepends slug.
@@ -531,7 +531,7 @@ Hand-written address inputs (`data-next-checkout-field="address1" | "city" | "co
 
 **SDK 0.4.39+ checkout behaviour (templates pin 0.5.3):**
 - **Phone field** — no longer uses intl-tel-input, so there is no `.iti` / `.iti__*` markup and CSS targeting it matches nothing. The SDK formats the number in the country's mask as the shopper types (`(415) 555-2671`), shows a flag `<img class="next-phone-flag">` inside the input's right edge (it follows the country select), and sends E.164 to the API. Restyle with `.next-phone-field` (the input's parent), `.next-phone-flag`, `.next-phone-input`. The SDK replaces the input's `placeholder` with `Phone*` / `Phone (Optional)`. Page JS reading `input.value` gets the national mask; from 0.4.41 the input carries `data-next-phone-e164` (the E.164 value) and `data-next-phone-country` — read those, never parse `input.value`.
-- **Content-Security-Policy** — country lists, address rules and detected currency use `i18n-rules.nextcommerce.com`. Allow it in `connect-src` and in `img-src` for flags. The templates set no CSP. If the host sets one, check the script and card frame origins loaded by your pinned SDK. Include the required origins in `script-src` and `frame-src` respectively, and verify the card fields mount on the preview.
+- **Content-Security-Policy** — country lists, address rules and detected currency use `i18n-rules.nextcommerce.com`. Allow it in `connect-src` and in `img-src` for flags. The templates set no CSP. If the host sets one, allow `payments.29next.com` in `script-src` for the card fields (SDK 0.4.41 and later). That script loads the card frames from a second host. Read it from the card field iframe on a preview without the policy, and allow it in both `script-src` and `frame-src`. If either host is missing, no card fields appear. Verify they mount on the preview.
 - **Enter** in a checkout field moves to the next field; only the submit button places the order. **Emoji** are rejected in every field.
 - A `required` phone is enforced from `data-next-checkout-field="phone"` alone (before 0.4.39 it also needed `name="phone"`).
 
@@ -685,7 +685,7 @@ bundles:
 
 `cart.hasCoupon()` (SDK 0.4.20+): truthy when any coupon is applied. `cart.hasCoupon("CODE")` matches a specific code (case-insensitive, quotes stripped). Use to show banners or messaging only when a coupon is active.
 
-**Keep `data-next-show` / `data-next-hide` and `data-next-display` on separate elements.** Put the condition on a wrapper and the value on an inner `<span>`, as in the first example above — never both on one element:
+**Below SDK 0.5.0, keep `data-next-show` / `data-next-hide` and `data-next-display` on separate elements.** SDK 0.5.0 fixed this. Put the condition on a wrapper and the value on an inner `<span>`, as in the first example above — never both on one element:
 
 ```html
 <!-- wrong: renders $0.00 once the condition becomes true -->
@@ -694,7 +694,7 @@ bundles:
 <div data-next-show="cart.hasDiscounts"><span data-next-display="cart.subtotal"></span></div>
 ```
 
-The SDK's display enhancer skips updates while its own element is hidden (`display:none` / `next-hidden`) and never re-runs when the conditional enhancer unhides it, so the element keeps the value written before it was hidden — usually `$0.00` from the empty-cart first paint. A shopper applying a voucher would see `~~$0.00~~ $38.40` in the crossed-out subtotal. Present since SDK 0.4.31; tracked as [campaign-cart#100](https://github.com/NextCommerceCo/campaign-cart/issues/100). The inner span is never itself hidden, so it always receives the update.
+The SDK's display enhancer skips updates while its own element is hidden (`display:none` / `next-hidden`) and never re-runs when the conditional enhancer unhides it, so the element keeps the value written before it was hidden — usually `$0.00` from the empty-cart first paint. A shopper applying a voucher would see `~~$0.00~~ $38.40` in the crossed-out subtotal. Present from SDK 0.4.31 until the 0.5.0 fix; tracked as [campaign-cart#100](https://github.com/NextCommerceCo/campaign-cart/issues/100). The inner span is never itself hidden, so it always receives the update.
 
 **Receipt pages must bind to `order.*`, never `cart.*`.** SDK ≥0.4.17 clears cart and coupon session state before the post-checkout redirect, so on a receipt page `cart.isEmpty` is always true and `cart.hasItems`/`cart.total` are always empty — a cart-gated element hides or blanks a correctly loaded order. Use `data-next-show="order.hasItems"` / `order.hasDiscounts` and `data-next-display="order.subtotal"` / `order.total` instead (the order-item-list enhancer also exposes `order-loading` / `order-has-items` / `order-empty` / `order-error` state classes and `data-empty-template` for finer control).
 
@@ -1514,5 +1514,5 @@ If `window.nextDebug` is undefined, debug mode is not enabled — add the meta t
 8. **SDK version is set in campaigns.json**, not in `base.html` directly. To upgrade, update `sdk_version` in the campaign's entry.
 9. **`next_url`, `next_url`, `decline_url` are filenames** (e.g. `upsell.html`) — `base.html` applies `campaign_link` to them. Do not pre-format these values in frontmatter.
 10. **Inside `<template>` elements, use single-brace tokens** (`{item.name}`), not Liquid (`{{ item.name }}`).
-11. **Reference NEXT-hosted assets using their public `cdn.cachebucket.com` URL.**
-12. **Never put `data-next-show` / `data-next-hide` and `data-next-display` on the same element.** Condition on a wrapper, value on an inner `<span>`. On one element the value freezes at the pre-hide render (typically `$0.00`) — see the Conditional visibility section and [campaign-cart#100](https://github.com/NextCommerceCo/campaign-cart/issues/100).
+11. **Reference NEXT-hosted assets using their public `cdn.cachebucket.com` URL.** If given a `cdn.29next.store` URL, change only the host.
+12. **Below SDK 0.5.0, never put `data-next-show` / `data-next-hide` and `data-next-display` on the same element.** Condition on a wrapper, value on an inner `<span>`. On one element the value freezes at the pre-hide render (typically `$0.00`) — see the Conditional visibility section and [campaign-cart#100](https://github.com/NextCommerceCo/campaign-cart/issues/100).
