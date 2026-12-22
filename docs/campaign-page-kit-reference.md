@@ -484,7 +484,7 @@ window.nextConfig = {
 };
 ```
 
-Run `npm run config` to set the API key interactively. The API key comes from the Campaigns in your store.
+Set `apiKey` to your campaign's public key from **Developer → Campaigns API**. Edit `assets/config.js` directly, or run `npm run config` in an interactive terminal. Without one, the command can exit successfully and leave the demo key in place.
 
 ---
 
@@ -1002,7 +1002,7 @@ bundles:                     # variant_slots / variant_picker.tiers on MV pages
 
 ### Per-card shipping method (`data-next-shipping-id`)
 
-Sets the shipping method when a card is selected. Works on both `data-next-selector-card` (swap mode) and `data-next-bundle-card` (SDK 0.4.12+). Value is the shipping method `ref_id` from the Campaigns. Put the same method on every card (as above) so switching cards always puts the cart back on it.
+Sets the shipping method when a card is selected. Works on both `data-next-selector-card` (swap mode) and `data-next-bundle-card` (SDK 0.4.12+). Value is the shipping method `ref_id` from the campaign. Put the same method on every card (as above) so switching cards always puts the cart back on it.
 
 Different methods on different cards still work, but only when they are genuinely different **storefront** shipping methods (e.g. Standard 3–5 days vs Express 1–2 days), not price versions of one method — the campaign cannot hold two copies of the same storefront method. A merchant could create extra storefront shipping methods to price tiers, but every storefront method also shows on the storefront's own checkout, so use coupons for price differences.
 
@@ -1298,7 +1298,7 @@ Use these when implementing or verifying a specific task. Work through each item
 
 ### Configuring config.js for a new campaign
 
-- [ ] `apiKey` set to the campaign's API key from the Campaigns (`npm run config` or edit directly)
+- [ ] `apiKey` set to the campaign's API key from **Developer → Campaigns API** (edit directly, or `npm run config` in an interactive terminal)
 - [ ] `storeName` set — required for Facebook purchase deduplication
 - [ ] Shipping countries set on the campaign in Campaigns — `config.js` does not control them. The preselected country follows the shopper's location (then US, then the first listed); `addressConfig.defaultCountry` / `showCountries` only apply when the campaign has no shipping countries
 - [ ] `paymentConfig.expressCheckout.enabled` — set `true` to show PayPal/Apple Pay/Google Pay/Shop Pay/Link buttons, `false` to hide
