@@ -33,7 +33,7 @@ Note: the developer renames the folder to their product/campaign name (e.g. `win
 - **Project-level, not template-specific** — accumulates all campaigns a developer adds
 - `_data/campaigns.json` is a reference file for all current templates; entries stay **lean** — no entry carries the optional analytics vendor block (absent = off per the gate idiom); the canonical key list + copy-paste block lives in `_shared/analytics/README.md`, and campaigns add keys at will
 - **Format:** keyed by slug — `{ "my-campaign": { "name": "...", ... } }` (not the old array format `{ "campaigns": [...] }`)
-- Fields: `name`, `description`, `entry_url`, `sdk_version`, `store_name`, `store_url`, `store_terms`, `store_privacy`, `store_contact`, `store_returns`, `store_shipping`, `store_phone`, `store_phone_tel`; optional layout analytics: `gtm_id`, `fb_pixel_id`; optional social share: `og_image` (see `docs/campaign-page-kit-template-context.md`)
+- Fields: `name`, `description`, `entry_url`, `sdk_version`, `store_name`, `store_url`, `store_terms`, `store_privacy`, `store_contact`, `store_returns`, `store_shipping`, `store_phone`, `store_phone_tel`; optional layout analytics: `gtm_id`, `fb_pixel_id`; optional social share: `og_image` (see `docs/campaign-page-kit-reference.md`)
 - `description` doubles as the default Open Graph / Twitter description; `og_image` is the share-card image URL (default `""` → image tags omitted, same empty-string convention as `gtm_id`/`fb_pixel_id`)
 - `entry_url` — optional; the page slug `npm run dev` opens (e.g. `"presell"`)
 - slug drives URL: `campaign-domain.com/[slug]/page`
@@ -161,7 +161,7 @@ Key frontmatter knobs:
 | `address_form.label_style` | all eight checkout families | `inset` (default) · `floating` · `static` — label style for the SDK address blocks (`data-next-address="shipping|billing"`, every family since the 0.4.41 rollout) and the hand-written contact fields together; include arg `label_style=` on `shipping-address-form` / `billing-address-form` / `customer-info-form` wins |
 | `address_form.gated` | all eight checkout families | `true` (apollo, apollo-mv, olympus, olympus-mv ×2) = only the Address field until an address is typed, then the rest appear; `false` (demeter, shop-single-step, shop-three-step) = every field visible. Renders `cc-gated` / `cc-ungated` on the shipping block (include arg `gated=` wins on the partial); the SDK's own half-gating (Apartment shown, City/State/Postal hidden) is never rendered bare. Rules in the "SDK address blocks" section of `next-core.css` |
 | Coupon badge on bundle cards | `apollo` `product`/`classic` | `data-next-discounts="voucher"` + `cart.hasCoupon()` shows `+{discount.percentage}`; `tiles` omits badge (pricing only) |
-| `vouchers` on a tier | all tiered selectors (`bundles[]`, `variant_slots[]`, `variant_picker.tiers[]`) | coupon code(s) → `data-next-bundle-vouchers`: applied while that card is selected, removed when not. Tier shipping price = **one** method (`shipping_methods.standard`, priced at the highest rate) + a `shipping_percentage` Code Offer on the cheaper tiers (demo: `FREESHIP` on 2x/3x). The shop families have no tier cards, so no card coupon; `shop-three-step`'s shipping step lists the campaign's methods for the shopper to choose. Docs: "Shipping by tier" in `docs/campaign-page-kit-template-context.md` |
+| `vouchers` on a tier | all tiered selectors (`bundles[]`, `variant_slots[]`, `variant_picker.tiers[]`) | coupon code(s) → `data-next-bundle-vouchers`: applied while that card is selected, removed when not. Tier shipping price = **one** method (`shipping_methods.standard`, priced at the highest rate) + a `shipping_percentage` Code Offer on the cheaper tiers (demo: `FREESHIP` on 2x/3x). The shop families have no tier cards, so no card coupon; `shop-three-step`'s shipping step lists the campaign's methods for the shopper to choose. Docs: "Shipping by tier" in `docs/campaign-page-kit-reference.md` |
 
 **`upsell-single`** (all eight commerce families) — single-offer upsell: one package, fixed price, accept or skip, no tiers. Composed from the shared upsell partial set (`upsell/offer.html` with `upsell_offer.type: single` + `upsell/body.html` + `upsell/closing-cta.html`; surface token `single`). Frontmatter: `upsell_offer` (+ optional `voucher` → hidden linked bundle selector, prices read `bundle.<selector_id>.*`), `offer_features`, `offer_comparison`, `offer_steps`, `guarantee_note`, `countdown_timer`, `announcement_text`, `pricing_mode` (`full_price` default — one row, per the shared commerce contract · `discounted`: struck compare + % badge + price · `compare_at`; every demo page opts into `discounted`). Demo copy is a protection plan; every string is an override. Drone-campaign families demo package 12 + `LIFE50`; MV families demo package 77 with no voucher.
 
@@ -439,27 +439,14 @@ The 0.3.x archive is out of scope for this repository.
 ## Docs in this repo
 - `CLAUDE.md` (this file) — AI context for working **on** this starter repo (structure, conventions, preview URLs).
 - `README.md` — public onboarding: clone workflow, template inventory with live preview links, npm scripts, SDK links.
-- `docs/campaign-page-kit-template-context.md` — the **copyable** AI rules file for developers working **in** their own campaign-kit projects (copy into project root or `.cursor/rules/` per tool).
+- `docs/campaign-page-kit-template-context.md` — the project guide delivered by Page Kit. Keep implementation examples in `docs/campaign-page-kit-reference.md`.
 - `docs/commerce-surface-catalog.md` / `.json` — routing catalog for mapping designed HTML to template-family commerce surfaces. Keep matching cheap and confidence-gated; ask the user when family selection is ambiguous.
 - `docs/pre-checkout-pages.md` — implementation guidance for landing/presell pages (Tailwind build flow, same-slug presell setup, CTA/linking conventions).
 
-## SDK customization rules file (`docs/campaign-page-kit-template-context.md`)
-`docs/campaign-page-kit-template-context.md` is the copyable AI context file for developers working in their own campaign-kit projects. Covers:
-- Project structure, campaigns.json schema, page frontmatter
-- Liquid filters (`campaign_asset`, `campaign_link`, `campaign_include`) and common variables
-- `base.html` pattern and SDK meta tag wiring
-- Full `config.js` structure (matches real template file)
-- All SDK data attributes with real examples (checkout form, selectors, bump, upsell, display, etc.)
-- Task checklists: configuring config.js, setting up a new campaign, adding a bump, adding a upsell step, debugging
-- 12 hard rules
+## Page Kit agent instructions
 
-Design decisions:
-- **Checklists over how-to recipes** — checklists are AI-useful; prose how-tos are not worth the file bloat
-- **`docs/recipes/` was created then deleted** — content absorbed into checklists in the main rules file
-- **Analytics docs not included** — main SDK docs URL is sufficient; AI fetches specific pages when needed
-- **Auto-delivery shipped in CPK 0.2.0**: `campaign-init --ai-context claude|codex|cursor|copilot` now installs this doc verbatim into developer projects (with a sentinel header, overwritten on re-run unless `--keep-ai-context`). This file is the upstream source — keeping it correct now directly shapes downstream AI context.
+Page Kit reads `docs/campaign-page-kit-template-context.md` verbatim and adds its own header when writing a selected agent file. Keep the installed guide under 800 words including that header. It must work from any project root, use absolute links and respect existing versions and bindings. Keep detailed examples and task checklists in [the template reference](docs/campaign-page-kit-reference.md). Run `npm run lint:agent-contracts` to exercise the real Page Kit context writer.
 
-README has an "AI development rules" section pointing developers to copy `docs/campaign-page-kit-template-context.md` into their project.
 ## Issue tracking
 
 Work in this repo is tracked with GitHub Issues and coordinated on the

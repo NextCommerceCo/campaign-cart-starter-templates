@@ -1,6 +1,6 @@
 # Pre-checkout pages — landing and presell
 
-Companion to **[Campaign Cart — AI Rules](./campaign-page-kit-template-context.md)**. Covers the landing section library, presell article flow, Tailwind production builds, and production hardening (SDK wiring, analytics, meta tags).
+Companion to **[Campaign Page Kit template reference](./campaign-page-kit-reference.md)**. Covers the landing section library, presell article flow, Tailwind production builds, and production hardening (SDK wiring, analytics, meta tags).
 
 ---
 
@@ -93,16 +93,16 @@ Presell and landing pages **must** load the SDK wiring to participate in session
 - **`config.js`** — must load before the SDK. Contains `apiKey`, `storeName`, and `analytics` providers. Shared with checkout — no duplication needed.
 - **SDK meta tags** — required by the SDK loader for session and analytics context. Layouts render page-level `meta_tags` when present, otherwise they fall back to `next-funnel` / `next-page-type`.
 - **SDK loader script** — loads the Campaign Cart runtime at the same pinned version as your checkout pages (`campaign.sdk_version` from `campaigns.json`)
-- **Social share meta** — `{% campaign_include 'meta-social.html' %}` renders Open Graph + Twitter Card tags (shared with `base.html` so all layouts stay in sync). Set `campaign.og_image` (or per-page `og_image`) for rich link previews — landing/presell are the pages most likely to be shared. See [Social share meta and resource hints](./campaign-page-kit-template-context.md#social-share-meta-og_image-and-resource-hints).
+- **Social share meta** — `{% campaign_include 'meta-social.html' %}` renders Open Graph + Twitter Card tags (shared with `base.html` so all layouts stay in sync). Set `campaign.og_image` (or per-page `og_image`) for rich link previews — landing/presell are the pages most likely to be shared. See [Social share meta and resource hints](./campaign-page-kit-reference.md#social-share-meta-og_image-and-resource-hints).
 - **Resource hints** — `preconnect` to the SDK CDN (`cdn.jsdelivr.net`) plus `dns-prefetch` for the campaign API and countries worker, so these pages warm the same connections as checkout.
 
 **Analytics alignment checklist:**
 
 - [ ] `gtm_id` / `fb_pixel_id` in `campaigns.json` set correctly — `""` disables layout injection, any non-empty value enables it on non-`development` builds. Layout injection loads the snippet/pixel on the page.
-- [ ] Direct vendor analytics (Route C: GA4, TikTok, RudderStack, …) fire on landing/presell too — the same shared analytics partials load in `base-landing.html` / `base-presell.html`, so any vendor id set in the campaign's `campaigns.json` entry is live on these pages as well. Keys are not pre-seeded; absent = off. See [Direct vendor analytics — Route C](./campaign-page-kit-template-context.md#direct-vendor-analytics--route-c-ga4_id-tiktok_pixel_id-).
+- [ ] Direct vendor analytics (Route C: GA4, TikTok, RudderStack, …) fire on landing/presell too — the same shared analytics partials load in `base-landing.html` / `base-presell.html`, so any vendor id set in the campaign's `campaigns.json` entry is live on these pages as well. Keys are not pre-seeded; absent = off. See [Direct vendor analytics — Route C](./campaign-page-kit-reference.md#direct-vendor-analytics--route-c-ga4_id-tiktok_pixel_id-).
 - [ ] `analytics.providers` in `config.js` enables the SDK to fire events through an already-loaded provider — these are separate concerns. Layout injection loads the snippet; `config.js` providers send SDK events through it. Both are typically needed together.
 
-See [Optional GTM and Meta Pixel](./campaign-page-kit-template-context.md#optional-gtm-and-meta-pixel-gtm_id-fb_pixel_id) and [SDK configuration (config.js)](./campaign-page-kit-template-context.md#sdk-configuration-configjs) in the main AI rules file.
+See [Optional GTM and Meta Pixel](./campaign-page-kit-reference.md#optional-gtm-and-meta-pixel-gtm_id-fb_pixel_id) and [SDK configuration (config.js)](./campaign-page-kit-reference.md#sdk-configuration-configjs) in the template reference.
 
 ---
 
@@ -217,4 +217,4 @@ live in the campaigns-os template slot manifest.
 
 ## Related
 
-- [Campaign Cart — AI Rules](./campaign-page-kit-template-context.md) — `campaigns.json`, Liquid filters, checkout `data-next-*`, deployment checklists
+- [Campaign Page Kit template reference](./campaign-page-kit-reference.md) — `campaigns.json`, Liquid filters, checkout `data-next-*`, deployment checklists
