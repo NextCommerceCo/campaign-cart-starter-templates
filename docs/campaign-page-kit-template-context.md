@@ -4,13 +4,14 @@ Start with the existing project and the requested change. The [campaign build gu
 
 ## Before editing
 
-1. Read the project instructions, `package.json`, lockfile and latest handoff. Identify the intended campaign slug, source pages, approved offer and acceptance criteria. A project may contain several unrelated campaigns.
+1. Read the project instructions, `package.json`, lockfile and latest handoff. Identify the intended campaign slug, source pages, approved offer and acceptance criteria. A project may contain several unrelated campaigns. Keep existing pages, including starter pages omitted from the brief or Campaign Map. Get approval before deleting any page the user hasn't asked to remove.
 2. Match `src/<slug>/` to its entry in `_data/campaigns.json`. Check the page frontmatter, layout, `assets/config.js` and pinned `sdk_version`. Keep the project's family, SDK version, tools and host unless asked to change them. Keep the template's existing `data-next-*` attribute names unless the task is a migration. Edit source files. Rebuild generated files under `_site/`.
 3. If the project uses Campaigns OS, read its pinned instructions and any installed `.campaign-runtime/agent-context/`. Resume the matching Build Packet with that version's `next` command. A saved Map alone does not require installing a toolkit. Never scaffold over an existing project or overwrite its agent instructions.
 
 ## On every page
 
 - **Solve it with the template and the SDK first.** Look for an existing partial, frontmatter option or `data-next-*` attribute before writing code. Write JavaScript only for UI the SDK doesn't cover, such as sliders, modals and animations. Never recompute cart, price or discount values, and never read them from rendered text.
+- On landing and presell pages, bind prices to the relevant package or offer through the pinned SDK, including in headlines and buttons. Never hardcode prices from a design, brief or Campaign Map, even as fallback text.
 - Inside `<template>`, use single-brace tokens such as `{item.name}`, not Liquid.
 - Use `cdn.cachebucket.com` for files hosted by NEXT. If given a `cdn.29next.store` URL, change only the host.
 
